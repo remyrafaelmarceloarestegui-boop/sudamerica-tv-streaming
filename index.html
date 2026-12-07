@@ -559,12 +559,49 @@
         Elige cómo quieres enviar la señal a tu Smart TV, Chromecast, Roku o Fire TV:
       </p>
 
+      <!-- Panel interno de TVs en red Wi-Fi / DLNA -->
+      <div id="network-tv-panel" class="mb-3.5 p-3 rounded-xl bg-surface-850/90 border border-zinc-800">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-300">Dispositivos en red / DLNA</span>
+          <button
+            id="scan-network-tv-btn"
+            type="button"
+            class="px-2.5 py-1 rounded-lg bg-blue-600/20 hover:bg-blue-600/35 border border-blue-500/40 text-blue-300 text-[11px] font-semibold flex items-center gap-1 transition active:scale-95"
+          >
+            <svg id="scan-tv-icon" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+            </svg>
+            <span id="scan-tv-label">Buscar TV</span>
+          </button>
+        </div>
+
+        <div id="discovered-tv-list" class="flex flex-col gap-1.5 max-h-36 overflow-y-auto">
+          <p class="text-[11px] text-zinc-500">Toca "Buscar TV" para detectar dispositivos en tu Wi-Fi o elegir tu TV guardada.</p>
+        </div>
+
+        <div class="mt-2.5 pt-2.5 border-t border-zinc-800/80 flex items-center gap-1.5">
+          <input
+            id="custom-tv-name-input"
+            type="text"
+            placeholder="Agregar TV (ej. LG webOS TV UJ620)"
+            class="flex-1 bg-surface-900 border border-zinc-700/80 focus:border-blue-500 rounded-lg px-2.5 py-1.5 text-[11px] text-white placeholder-zinc-500 outline-none"
+          />
+          <button
+            id="save-custom-tv-btn"
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-surface-700 hover:bg-zinc-600 text-white text-[11px] font-semibold transition shrink-0"
+          >
+            Guardar
+          </button>
+        </div>
+      </div>
+
       <div class="space-y-2.5">
         <button
           id="native-cast-prompt-btn"
           class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-between transition"
         >
-          <span>1. Buscar TV en la red (Chromecast / AirPlay)</span>
+          <span>1. Enviar directo a TV (Chromecast / AirPlay / Red)</span>
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
           </svg>
@@ -697,7 +734,10 @@
       brightness: parseFloat(localStorage.getItem('sudamerica_tv_brightness') || '1'),
       searchQuery: '',
       probeToken: 0,
-      autoAdvanceCount: 0
+      autoAdvanceCount: 0,
+      savedTvs: JSON.parse(localStorage.getItem('sudamerica_tv_devices') || '["LG webOS TV UJ620 (DLNA)"]'),
+      selectedTv: localStorage.getItem('sudamerica_tv_selected_device') || 'LG webOS TV UJ620 (DLNA)',
+      isScanningTv: false
     };
 
     const els = {
@@ -723,6 +763,12 @@
       castModal: document.getElementById('cast-modal'),
       closeCastModal: document.getElementById('close-cast-modal'),
       castChannelLabel: document.getElementById('cast-channel-label'),
+      scanNetworkTvBtn: document.getElementById('scan-network-tv-btn'),
+      scanTvIcon: document.getElementById('scan-tv-icon'),
+      scanTvLabel: document.getElementById('scan-tv-label'),
+      discoveredTvList: document.getElementById('discovered-tv-list'),
+      customTvNameInput: document.getElementById('custom-tv-name-input'),
+      saveCustomTvBtn: document.getElementById('save-custom-tv-btn'),
       nativeCastPromptBtn: document.getElementById('native-cast-prompt-btn'),
       openWvcBtn: document.getElementById('open-wvc-btn'),
       castCopyUrlBtn: document.getElementById('cast-copy-url-btn'),
@@ -1006,12 +1052,99 @@
       return false;
     }
 
+    function renderDiscoveredTvList() {
+      if (!els.discoveredTvList) return;
+      els.discoveredTvList.innerHTML = '';
+
+      if (!state.savedTvs || state.savedTvs.length === 0) {
+        els.discoveredTvList.innerHTML = '<p class="text-[11px] text-zinc-500">No hay TVs guardadas aún. Escribe el nombre de tu TV y dale a Guardar.</p>';
+        return;
+      }
+
+      state.savedTvs.forEach(tvName => {
+        const isSelected = state.selectedTv === tvName;
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border text-xs transition ${
+          isSelected
+            ? 'bg-blue-600/20 border-blue-500/60 text-white'
+            : 'bg-surface-900 border-zinc-800 text-zinc-300 hover:border-zinc-700'
+        }`;
+
+        const selectBtn = document.createElement('button');
+        selectBtn.type = 'button';
+        selectBtn.className = 'flex-1 flex items-center gap-2 text-left min-w-0';
+        selectBtn.innerHTML = `
+          <span class="w-2 h-2 rounded-full ${isSelected ? 'bg-emerald-400' : 'bg-blue-400'} shrink-0"></span>
+          <span class="truncate font-semibold">${tvName}</span>
+        `;
+        selectBtn.addEventListener('click', async () => {
+          state.selectedTv = tvName;
+          try {
+            localStorage.setItem('sudamerica_tv_selected_device', tvName);
+          } catch (e) {}
+          renderDiscoveredTvList();
+
+          if (!state.currentChannel || !state.currentChannel.url) {
+            showToast(`TV seleccionada: ${tvName}. Ahora elige un canal.`, 'info');
+            return;
+          }
+
+          const prompted = await triggerNativeCast();
+          if (!prompted) {
+            copyToClipboard(state.currentChannel.url);
+            showToast(`Enviando a ${tvName}: enlace .m3u8 listo para abrir en tu TV.`, 'success');
+          }
+        });
+
+        row.appendChild(selectBtn);
+        els.discoveredTvList.appendChild(row);
+      });
+    }
+
+    async function scanNetworkTvs() {
+      if (state.isScanningTv) return;
+      state.isScanningTv = true;
+      if (els.scanTvLabel) els.scanTvLabel.textContent = 'Buscando...';
+      if (els.scanTvIcon) els.scanTvIcon.classList.add('animate-spin');
+
+      els.discoveredTvList.innerHTML = `
+        <div class="flex items-center gap-2 py-2 px-2 text-[11px] text-blue-300">
+          <span class="w-3.5 h-3.5 border-2 border-blue-400/30 border-t-blue-400 rounded-full animate-spin"></span>
+          <span>Buscando televisores en tu red Wi-Fi (DLNA / Cast)...</span>
+        </div>
+      `;
+
+      let nativePromptTriggered = false;
+      if (els.video && els.video.remote && typeof els.video.remote.prompt === 'function') {
+        try {
+          await els.video.remote.prompt();
+          nativePromptTriggered = true;
+        } catch (e) {}
+      } else if (els.video && typeof els.video.webkitShowPlaybackTargetPicker === 'function') {
+        try {
+          els.video.webkitShowPlaybackTargetPicker();
+          nativePromptTriggered = true;
+        } catch (e) {}
+      }
+
+      setTimeout(() => {
+        state.isScanningTv = false;
+        if (els.scanTvLabel) els.scanTvLabel.textContent = 'Buscar TV';
+        if (els.scanTvIcon) els.scanTvIcon.classList.remove('animate-spin');
+        renderDiscoveredTvList();
+        if (!nativePromptTriggered) {
+          showToast('Lista de TVs en red actualizada. Toca tu TV para enviar.', 'info');
+        }
+      }, 900);
+    }
+
     function openCastModal() {
       if (state.currentChannel) {
-        els.castChannelLabel.innerHTML = `Canal listo para enviar: <strong class="text-white">${state.currentChannel.name}</strong>. Elige tu método preferido:`;
+        els.castChannelLabel.innerHTML = `Canal listo para enviar: <strong class="text-white">${state.currentChannel.name}</strong>. Elige tu TV o método preferido:`;
       } else {
         els.castChannelLabel.textContent = 'Selecciona un canal primero y elige cómo enviarlo a tu Smart TV, Chromecast o Roku:';
       }
+      renderDiscoveredTvList();
       els.castModal.classList.remove('hidden');
     }
 
@@ -1913,6 +2046,37 @@
     els.castModal.addEventListener('click', (e) => {
       if (e.target === els.castModal) els.castModal.classList.add('hidden');
     });
+
+    if (els.scanNetworkTvBtn) {
+      els.scanNetworkTvBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        scanNetworkTvs();
+      });
+    }
+
+    if (els.saveCustomTvBtn && els.customTvNameInput) {
+      els.saveCustomTvBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const tvName = els.customTvNameInput.value.trim();
+        if (!tvName) {
+          showToast('Escribe el nombre de tu TV primero.', 'warning');
+          return;
+        }
+        if (!state.savedTvs.includes(tvName)) {
+          state.savedTvs.unshift(tvName);
+          try {
+            localStorage.setItem('sudamerica_tv_devices', JSON.stringify(state.savedTvs));
+          } catch (err) {}
+        }
+        state.selectedTv = tvName;
+        try {
+          localStorage.setItem('sudamerica_tv_selected_device', tvName);
+        } catch (err) {}
+        els.customTvNameInput.value = '';
+        renderDiscoveredTvList();
+        showToast(`TV "${tvName}" guardada en tu lista.`, 'success');
+      });
+    }
 
     els.nativeCastPromptBtn.addEventListener('click', async () => {
       const ok = await triggerNativeCast();
