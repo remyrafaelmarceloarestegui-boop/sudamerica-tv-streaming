@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Sudamérica TV Abierta - Señal en Vivo</title>
-  <!-- Librería HLS.js compatible con navegadores modernos y Smart TV LG webOS -->
+  <title>Sudamérica TV Abierta - Smart TV</title>
+  <!-- HLS.js compatible con Smart TV LG webOS, PC y móviles -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.4.12/dist/hls.min.js"></script>
   <style>
-    /* Estilos puros y compatibles con Chromium 53 (LG webOS 3.5), PC y móviles */
     * {
       box-sizing: border-box;
       margin: 0;
@@ -17,17 +16,16 @@
 
     html, body {
       width: 100%;
-      min-height: 100%;
-      background-color: #0b0f19;
-      color: #f1f5f9;
+      height: 100%;
+      background-color: #090d16;
+      color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       overflow-x: hidden;
     }
 
-    /* Scrollbars discretos */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
     }
     ::-webkit-scrollbar-track {
       background: #0f172a;
@@ -37,14 +35,32 @@
       border-radius: 6px;
     }
 
-    /* Contenedor principal */
-    .app-shell {
-      max-width: 1440px;
-      margin: 0 auto;
-      padding: 12px 14px 24px 14px;
+    /* Foco de alto contraste para control remoto de TV (visible desde el sillón) */
+    .tv-focusable:focus {
+      outline: none !important;
+      border-color: #facc15 !important;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.85), 0 0 18px rgba(250, 204, 21, 0.45) !important;
+      background-color: #1e3a8a !important;
+      color: #ffffff !important;
+      transform: scale(1.015);
+      z-index: 5;
     }
 
-    /* Cabecera superior */
+    /* Contenedor de pantalla completa (llena el 100% de la TV sin márgenes vacíos) */
+    .app-shell {
+      width: 100%;
+      min-height: 100vh;
+      padding: 10px 14px 14px 14px;
+      display: -webkit-box;
+      display: -ms-flexbox;
+      display: flex;
+      -webkit-box-orient: vertical;
+      -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+      flex-direction: column;
+    }
+
+    /* Barra superior */
     .top-bar {
       display: -webkit-box;
       display: -ms-flexbox;
@@ -55,10 +71,10 @@
       -webkit-box-pack: justify;
       -ms-flex-pack: justify;
       justify-content: space-between;
-      -ms-flex-wrap: wrap;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 12px;
+      gap: 12px;
+      margin-bottom: 8px;
+      -ms-flex-negative: 0;
+      flex-shrink: 0;
     }
 
     .brand {
@@ -72,8 +88,8 @@
     }
 
     .brand-icon {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: linear-gradient(135deg, #2563eb, #4f46e5);
       display: -webkit-box;
@@ -85,16 +101,16 @@
       -webkit-box-pack: center;
       -ms-flex-pack: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 16px;
+      font-weight: 900;
+      font-size: 17px;
       color: #ffffff;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.45);
       -ms-flex-negative: 0;
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-size: 18px;
+      font-size: 20px;
       font-weight: 800;
       letter-spacing: -0.3px;
       color: #ffffff;
@@ -102,13 +118,27 @@
     }
 
     .brand-title span {
-      color: #3b82f6;
+      color: #38bdf8;
     }
 
     .brand-sub {
-      font-size: 11px;
+      font-size: 12px;
       color: #94a3b8;
       margin-top: 2px;
+    }
+
+    .remote-hint {
+      font-size: 12px;
+      color: #cbd5e1;
+      background-color: #131c31;
+      border: 1px solid #26344f;
+      padding: 6px 12px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .remote-hint b {
+      color: #facc15;
     }
 
     .top-actions {
@@ -119,29 +149,20 @@
       -ms-flex-align: center;
       align-items: center;
       gap: 8px;
-      -webkit-box-flex: 1;
-      -ms-flex: 1 1 260px;
-      flex: 1 1 260px;
-      max-width: 520px;
-      -webkit-box-pack: end;
-      -ms-flex-pack: end;
-      justify-content: flex-end;
+      -webkit-box-flex: 0;
+      -ms-flex: 0 1 340px;
+      flex: 0 1 340px;
     }
 
     .search-input {
       width: 100%;
-      padding: 9px 14px;
+      padding: 9px 13px;
       border-radius: 10px;
-      border: 1px solid #1e293b;
+      border: 2px solid #1e293b;
       background-color: #131b2e;
       color: #f8fafc;
       font-size: 14px;
       outline: none;
-    }
-
-    .search-input:focus {
-      border-color: #3b82f6;
-      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.35);
     }
 
     .btn {
@@ -153,22 +174,21 @@
       -ms-flex-pack: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 13px;
+      padding: 9px 14px;
       border-radius: 10px;
-      border: 1px solid #263248;
+      border: 2px solid #263248;
       background-color: #162033;
-      color: #e2e8f0;
+      color: #f1f5f9;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
     }
 
-    .btn:hover, .btn:focus {
+    .btn:hover {
       background-color: #1e2d47;
       border-color: #3b82f6;
-      outline: none;
     }
 
     .btn-primary {
@@ -177,24 +197,13 @@
       color: #ffffff;
     }
 
-    .btn-primary:hover, .btn-primary:focus {
-      background-color: #1d4ed8;
-      border-color: #60a5fa;
-    }
-
-    .btn-ok-active {
-      background-color: #065f46;
-      border-color: #10b981;
-      color: #ecfdf5;
-    }
-
     .btn-sm {
       padding: 6px 10px;
       font-size: 12px;
       border-radius: 8px;
     }
 
-    /* Barra de países */
+    /* Barra horizontal de países */
     .country-tabs {
       display: -webkit-box;
       display: -ms-flexbox;
@@ -204,69 +213,81 @@
       align-items: center;
       gap: 8px;
       overflow-x: auto;
-      padding: 4px 2px 10px 2px;
-      margin-bottom: 10px;
+      padding: 4px 4px 10px 4px;
+      margin-bottom: 8px;
       -webkit-overflow-scrolling: touch;
+      -ms-flex-negative: 0;
+      flex-shrink: 0;
     }
 
     .country-tab {
-      padding: 8px 14px;
+      padding: 8px 15px;
       border-radius: 999px;
-      border: 1px solid #1e293b;
+      border: 2px solid #1e293b;
       background-color: #131b2e;
       color: #cbd5e1;
-      font-size: 13px;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
       -ms-flex-negative: 0;
       flex-shrink: 0;
-      transition: all 0.15s ease;
+      transition: all 0.12s ease;
     }
 
-    .country-tab:hover, .country-tab:focus {
+    .country-tab:hover {
       border-color: #60a5fa;
       color: #ffffff;
-      outline: none;
     }
 
     .country-tab.active {
       background-color: #2563eb;
-      border-color: #3b82f6;
+      border-color: #60a5fa;
       color: #ffffff;
-      box-shadow: 0 3px 12px rgba(37, 99, 235, 0.4);
+      box-shadow: 0 3px 12px rgba(37, 99, 235, 0.45);
     }
 
     .country-code {
       font-size: 11px;
       font-weight: 800;
-      opacity: 0.78;
-      margin-right: 5px;
+      opacity: 0.85;
+      margin-right: 6px;
     }
 
-    /* Layout principal: reproductor a la izquierda, lista a la derecha */
+    /* Layout principal de borde a borde */
     .main-grid {
       display: -webkit-box;
       display: -ms-flexbox;
       display: flex;
-      -webkit-box-align: start;
-      -ms-flex-align: start;
-      align-items: flex-start;
-      gap: 16px;
+      -webkit-box-align: stretch;
+      -ms-flex-align: stretch;
+      align-items: stretch;
+      gap: 14px;
+      -webkit-box-flex: 1;
+      -ms-flex: 1 1 auto;
+      flex: 1 1 auto;
+      min-height: 0;
     }
 
     .player-column {
       -webkit-box-flex: 1;
-      -ms-flex: 1 1 66%;
-      flex: 1 1 66%;
+      -ms-flex: 1 1 67%;
+      flex: 1 1 67%;
       min-width: 0;
+      display: -webkit-box;
+      display: -ms-flexbox;
+      display: flex;
+      -webkit-box-orient: vertical;
+      -webkit-box-direction: normal;
+      -ms-flex-direction: column;
+      flex-direction: column;
     }
 
     .sidebar-column {
       -webkit-box-flex: 0;
-      -ms-flex: 0 0 360px;
-      flex: 0 0 360px;
-      width: 360px;
+      -ms-flex: 0 0 390px;
+      flex: 0 0 390px;
+      width: 390px;
       max-width: 100%;
       background-color: #111827;
       border: 1px solid #1e293b;
@@ -286,13 +307,12 @@
       position: relative;
       width: 100%;
       background-color: #000000;
-      border-radius: 16px;
+      border-radius: 14px;
       overflow: hidden;
-      border: 1px solid #1e293b;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+      border: 2px solid #1e293b;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
     }
 
-    /* Mantiene relación 16:9 en todos los navegadores incluido webOS 3.5 */
     .player-ratio {
       position: relative;
       width: 100%;
@@ -329,22 +349,17 @@
       object-fit: contain;
     }
 
-    #videoPlayer.fit-cover {
-      object-fit: cover;
-    }
+    #videoPlayer.fit-cover { object-fit: cover; }
+    #videoPlayer.fit-fill { object-fit: fill; }
 
-    #videoPlayer.fit-fill {
-      object-fit: fill;
-    }
-
-    /* Overlay central de estado (espera / cargando / error) */
+    /* Overlay central */
     .status-overlay {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(5, 8, 16, 0.84);
+      background: rgba(5, 8, 16, 0.85);
       display: -webkit-box;
       display: -ms-flexbox;
       display: flex;
@@ -359,22 +374,20 @@
       -ms-flex-pack: center;
       justify-content: center;
       text-align: center;
-      padding: 20px;
+      padding: 24px;
       z-index: 15;
     }
 
-    .status-overlay.hidden {
-      display: none;
-    }
+    .status-overlay.hidden { display: none; }
 
     .spinner {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border: 4px solid rgba(59, 130, 246, 0.25);
-      border-top-color: #3b82f6;
+      border-top-color: #38bdf8;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     @keyframes spin {
@@ -382,44 +395,47 @@
     }
 
     .status-title {
-      font-size: 17px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 800;
       color: #ffffff;
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
     .status-desc {
-      font-size: 13px;
-      color: #94a3b8;
-      max-width: 380px;
+      font-size: 14px;
+      color: #cbd5e1;
+      max-width: 480px;
+      line-height: 1.4;
     }
 
-    /* Barra de controles flotante (se oculta a los 3 segundos para imagen nítida) */
-    .player-controls {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 28px 14px 12px 14px;
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.45) 65%, rgba(0, 0, 0, 0) 100%);
-      z-index: 20;
-      opacity: 1;
-      transition: opacity 0.35s ease;
+    /* OSD de número de canal al presionar dígitos (0-9) en el control remoto */
+    .osd-channel-number {
+      position: fixed;
+      top: 26px;
+      right: 30px;
+      z-index: 10050;
+      background-color: rgba(15, 23, 42, 0.94);
+      border: 3px solid #facc15;
+      color: #facc15;
+      font-size: 38px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      padding: 10px 24px;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+      display: none;
     }
 
-    .player-controls.controls-hidden {
-      opacity: 0;
-      pointer-events: none;
-    }
+    .osd-channel-number.show { display: block; }
 
-    /* Etiqueta superior de canal (también desaparece a los 3s) */
+    /* HUD superior y controles inferiores (se ocultan a los 3s) */
     .player-top-hud {
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      padding: 12px 14px 24px 14px;
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 100%);
+      padding: 14px 18px 28px 18px;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0) 100%);
       display: -webkit-box;
       display: -ms-flexbox;
       display: flex;
@@ -434,16 +450,45 @@
       transition: opacity 0.35s ease;
     }
 
+    .player-controls {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 28px 16px 14px 16px;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.5) 65%, rgba(0, 0, 0, 0) 100%);
+      z-index: 20;
+      opacity: 1;
+      transition: opacity 0.35s ease;
+    }
+
+    .player-controls.controls-hidden,
     .player-top-hud.controls-hidden {
       opacity: 0;
       pointer-events: none;
     }
 
     .hud-channel-name {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 19px;
+      font-weight: 800;
       color: #ffffff;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+      display: -webkit-box;
+      display: -ms-flexbox;
+      display: flex;
+      -webkit-box-align: center;
+      -ms-flex-align: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-num-badge {
+      background-color: #2563eb;
+      color: #ffffff;
+      padding: 3px 9px;
+      border-radius: 7px;
+      font-size: 15px;
+      font-weight: 900;
     }
 
     .controls-row {
@@ -460,20 +505,19 @@
     }
 
     .ctrl-btn {
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background-color: rgba(15, 23, 42, 0.78);
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background-color: rgba(15, 23, 42, 0.86);
       color: #ffffff;
-      font-size: 12px;
-      font-weight: 600;
+      font-size: 13px;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .ctrl-btn:hover, .ctrl-btn:focus {
-      background-color: rgba(37, 99, 235, 0.9);
+    .ctrl-btn:hover {
+      background-color: rgba(37, 99, 235, 0.92);
       border-color: #60a5fa;
-      outline: none;
     }
 
     .ctrl-btn.active-mode {
@@ -486,14 +530,14 @@
       -webkit-box-align: center;
       -ms-flex-align: center;
       align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
+      gap: 6px;
+      padding: 6px 12px;
       border-radius: 999px;
-      background-color: rgba(220, 38, 38, 0.88);
+      background-color: rgba(220, 38, 38, 0.92);
       color: #ffffff;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 800;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.5px;
     }
 
     .live-dot {
@@ -503,42 +547,41 @@
       background-color: #ffffff;
     }
 
-    /* Control de volumen */
     .volume-group {
       display: inline-flex;
       -webkit-box-align: center;
       -ms-flex-align: center;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background-color: rgba(15, 23, 42, 0.78);
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      background-color: rgba(15, 23, 42, 0.86);
     }
 
     .vol-btn {
       background: transparent;
       border: none;
       color: #ffffff;
-      font-size: 15px;
+      font-size: 16px;
       cursor: pointer;
       padding: 2px 4px;
       line-height: 1;
     }
 
     .vol-slider {
-      width: 78px;
-      accent-color: #3b82f6;
+      width: 82px;
+      accent-color: #38bdf8;
       cursor: pointer;
     }
 
-    /* Tarjeta de información debajo del video */
+    /* Tarjeta debajo del reproductor */
     .now-playing-card {
-      margin-top: 12px;
+      margin-top: 10px;
       background-color: #111827;
       border: 1px solid #1e293b;
       border-radius: 14px;
-      padding: 12px 14px;
+      padding: 12px 16px;
       display: -webkit-box;
       display: -ms-flexbox;
       display: flex;
@@ -568,8 +611,8 @@
     }
 
     .np-logo {
-      width: 46px;
-      height: 46px;
+      width: 48px;
+      height: 48px;
       border-radius: 12px;
       background-color: #1e293b;
       border: 1px solid #334155;
@@ -582,26 +625,19 @@
       -webkit-box-pack: center;
       -ms-flex-pack: center;
       justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
-      color: #93c5fd;
+      font-weight: 900;
+      font-size: 16px;
+      color: #38bdf8;
       overflow: hidden;
       -ms-flex-negative: 0;
       flex-shrink: 0;
     }
 
-    .np-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 4px;
-    }
-
     .np-badge {
       display: inline-block;
       font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
+      font-weight: 800;
+      padding: 2px 9px;
       border-radius: 999px;
       background-color: #1e293b;
       color: #94a3b8;
@@ -609,13 +645,13 @@
     }
 
     .np-badge.is-live {
-      background-color: rgba(16, 185, 129, 0.2);
+      background-color: rgba(16, 185, 129, 0.22);
       color: #34d399;
     }
 
     .np-title {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
@@ -623,7 +659,7 @@
     }
 
     .np-sub {
-      font-size: 12px;
+      font-size: 13px;
       color: #94a3b8;
     }
 
@@ -637,7 +673,7 @@
       gap: 8px;
     }
 
-    /* Cabecera de lista de canales */
+    /* Cabecera de la lista de canales */
     .sidebar-header {
       display: -webkit-box;
       display: -ms-flexbox;
@@ -661,13 +697,13 @@
       -webkit-box-align: center;
       -ms-flex-align: center;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       min-width: 0;
     }
 
     .sidebar-title {
-      font-size: 15px;
-      font-weight: 700;
+      font-size: 16px;
+      font-weight: 800;
       color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
@@ -675,11 +711,11 @@
     }
 
     .count-pill {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 2px 9px;
       border-radius: 999px;
-      background-color: rgba(16, 185, 129, 0.2);
+      background-color: rgba(16, 185, 129, 0.22);
       color: #34d399;
     }
 
@@ -692,7 +728,6 @@
       flex-shrink: 0;
     }
 
-    /* Aviso discreto de escaneo en segundo plano (sin reiniciar lista) */
     .bg-scan-banner {
       display: none;
       -webkit-box-align: center;
@@ -702,10 +737,10 @@
       padding: 6px 10px;
       margin-bottom: 8px;
       border-radius: 8px;
-      background-color: rgba(37, 99, 235, 0.14);
+      background-color: rgba(37, 99, 235, 0.16);
       border: 1px solid rgba(59, 130, 246, 0.35);
       color: #93c5fd;
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
     }
 
@@ -726,59 +761,14 @@
       flex-shrink: 0;
     }
 
-    /* Caja de escaneo de buena señal */
-    .scan-box {
-      text-align: center;
-      padding: 28px 14px;
-      color: #cbd5e1;
-      font-size: 13px;
-    }
-
-    .scan-spinner {
-      width: 34px;
-      height: 34px;
-      border: 3px solid rgba(16, 185, 129, 0.2);
-      border-top-color: #10b981;
-      border-radius: 50%;
-      animation: spin 0.8s linear infinite;
-      margin: 0 auto 12px auto;
-    }
-
-    .scan-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #ffffff;
-      margin-bottom: 6px;
-    }
-
-    .scan-sub {
-      font-size: 12px;
-      color: #94a3b8;
-      margin-bottom: 12px;
-    }
-
-    .scan-bar-track {
-      width: 100%;
-      height: 7px;
-      background-color: #1e293b;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-
-    .scan-bar-fill {
-      height: 100%;
-      width: 10%;
-      background: linear-gradient(90deg, #10b981, #3b82f6);
-      border-radius: 999px;
-      transition: width 0.2s ease;
-    }
-
-    /* Lista desplazable de canales */
+    /* Lista desplazable de canales numerados */
     .channel-list {
-      max-height: 540px;
+      -webkit-box-flex: 1;
+      -ms-flex: 1 1 auto;
+      flex: 1 1 auto;
+      max-height: calc(100vh - 190px);
       overflow-y: auto;
-      padding-right: 4px;
+      padding: 4px 6px 6px 4px;
     }
 
     .channel-item {
@@ -793,27 +783,25 @@
       justify-content: space-between;
       gap: 10px;
       width: 100%;
-      padding: 9px 10px;
-      margin-bottom: 7px;
+      padding: 10px 11px;
+      margin-bottom: 8px;
       border-radius: 12px;
-      border: 1px solid #1e293b;
+      border: 2px solid #1e293b;
       background-color: #0f172a;
       color: #f1f5f9;
       text-align: left;
       cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
     }
 
-    .channel-item:hover, .channel-item:focus {
+    .channel-item:hover {
       background-color: #172554;
       border-color: #3b82f6;
-      outline: none;
     }
 
     .channel-item.active-channel {
       background-color: #172554;
-      border-color: #60a5fa;
-      box-shadow: 0 0 0 1px rgba(96, 165, 250, 0.4);
+      border-color: #38bdf8;
     }
 
     .ch-left {
@@ -830,11 +818,14 @@
       flex: 1;
     }
 
-    .ch-logo {
-      width: 38px;
-      height: 38px;
+    /* Número de canal estilo TV por cable (01, 02, 03...) */
+    .ch-num {
+      min-width: 40px;
+      height: 36px;
+      padding: 0 6px;
       border-radius: 9px;
       background-color: #1e293b;
+      border: 1px solid #334155;
       display: -webkit-box;
       display: -ms-flexbox;
       display: flex;
@@ -844,19 +835,17 @@
       -webkit-box-pack: center;
       -ms-flex-pack: center;
       justify-content: center;
-      font-size: 12px;
-      font-weight: 800;
-      color: #93c5fd;
-      overflow: hidden;
+      font-size: 15px;
+      font-weight: 900;
+      color: #38bdf8;
       -ms-flex-negative: 0;
       flex-shrink: 0;
     }
 
-    .ch-logo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      padding: 3px;
+    .channel-item.active-channel .ch-num {
+      background-color: #2563eb;
+      border-color: #60a5fa;
+      color: #ffffff;
     }
 
     .ch-info {
@@ -867,9 +856,9 @@
     }
 
     .ch-name {
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 700;
-      color: #f8fafc;
+      color: #ffffff;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -884,16 +873,26 @@
       align-items: center;
       gap: 6px;
       margin-top: 2px;
-      font-size: 11px;
+      font-size: 12px;
       color: #94a3b8;
     }
 
-    .ok-tag {
+    .fixed-tag {
       display: inline-block;
-      padding: 1px 6px;
+      padding: 1px 7px;
       border-radius: 6px;
-      background-color: rgba(16, 185, 129, 0.2);
+      background-color: rgba(16, 185, 129, 0.22);
       color: #34d399;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .extra-tag {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 6px;
+      background-color: rgba(56, 189, 248, 0.18);
+      color: #38bdf8;
       font-size: 10px;
       font-weight: 700;
     }
@@ -902,7 +901,7 @@
       background: transparent;
       border: none;
       color: #64748b;
-      font-size: 17px;
+      font-size: 19px;
       cursor: pointer;
       padding: 4px 6px;
       line-height: 1;
@@ -910,47 +909,45 @@
       flex-shrink: 0;
     }
 
-    .fav-star-btn.is-fav {
-      color: #facc15;
-    }
+    .fav-star-btn.is-fav { color: #facc15; }
 
     .empty-list {
       text-align: center;
       padding: 28px 14px;
       color: #94a3b8;
-      font-size: 13px;
+      font-size: 14px;
     }
 
-    /* Notificación flotante (toast) */
+    /* Toast */
     .toast-box {
       position: fixed;
-      right: 16px;
-      bottom: 16px;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%);
       z-index: 10000;
-      background-color: #1e293b;
-      border: 1px solid #3b82f6;
-      color: #f8fafc;
-      padding: 10px 16px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      background-color: rgba(15, 23, 42, 0.96);
+      border: 2px solid #38bdf8;
+      color: #ffffff;
+      padding: 10px 20px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.6);
       display: none;
-      max-width: 340px;
+      max-width: 90vw;
+      text-align: center;
     }
 
-    .toast-box.show {
-      display: block;
-    }
+    .toast-box.show { display: block; }
 
-    /* Modal para cargar lista M3U personalizada */
+    /* Modal M3U */
     .modal-backdrop {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
-      background-color: rgba(0, 0, 0, 0.78);
+      background-color: rgba(0, 0, 0, 0.8);
       display: none;
       -webkit-box-align: center;
       -ms-flex-align: center;
@@ -972,20 +969,20 @@
       width: 100%;
       max-width: 480px;
       background-color: #111827;
-      border: 1px solid #334155;
+      border: 2px solid #334155;
       border-radius: 16px;
-      padding: 18px;
+      padding: 20px;
     }
 
     .modal-title {
-      font-size: 16px;
-      font-weight: 700;
+      font-size: 17px;
+      font-weight: 800;
       color: #ffffff;
       margin-bottom: 6px;
     }
 
     .modal-sub {
-      font-size: 12px;
+      font-size: 13px;
       color: #94a3b8;
       margin-bottom: 12px;
     }
@@ -994,11 +991,11 @@
       width: 100%;
       padding: 10px 12px;
       border-radius: 10px;
-      border: 1px solid #334155;
+      border: 2px solid #334155;
       background-color: #0b1220;
       color: #ffffff;
-      font-size: 13px;
-      margin-bottom: 12px;
+      font-size: 14px;
+      margin-bottom: 14px;
       outline: none;
     }
 
@@ -1009,23 +1006,19 @@
       -webkit-box-pack: end;
       -ms-flex-pack: end;
       justify-content: flex-end;
-      gap: 8px;
+      gap: 10px;
     }
 
-    /* Adaptación responsiva para tablets y celulares */
+    /* Responsivo móvil / tablet */
     @media (max-width: 960px) {
+      .remote-hint { display: none; }
       .main-grid {
         -webkit-box-orient: vertical;
         -webkit-box-direction: normal;
         -ms-flex-direction: column;
         flex-direction: column;
       }
-      .player-column {
-        width: 100%;
-        -ms-flex: none;
-        flex: none;
-      }
-      .sidebar-column {
+      .player-column, .sidebar-column {
         width: 100%;
         -ms-flex: none;
         flex: none;
@@ -1036,73 +1029,68 @@
     }
 
     @media (max-width: 540px) {
-      .app-shell {
-        padding: 8px 10px 20px 10px;
-      }
-      .top-actions {
-        max-width: 100%;
-      }
-      .vol-slider {
-        width: 58px;
-      }
-      .ctrl-btn {
-        padding: 6px 8px;
-        font-size: 11px;
-      }
+      .app-shell { padding: 8px 10px 20px 10px; }
+      .top-actions { -ms-flex: 1 1 100%; flex: 1 1 100%; }
+      .vol-slider { width: 56px; }
+      .ctrl-btn { padding: 6px 8px; font-size: 11px; }
     }
   </style>
 </head>
 <body>
   <div class="app-shell">
-    <!-- Cabecera principal -->
+    <!-- Cabecera superior -->
     <header class="top-bar">
       <div class="brand">
         <div class="brand-icon">TV</div>
         <div>
           <div class="brand-title">Sudamérica <span>TV</span></div>
-          <div class="brand-sub">Solo Muy Buena Señal • Smart TV &amp; Web</div>
+          <div class="brand-sub">Canales Fijos Numerados • Smart TV LG &amp; Web</div>
         </div>
       </div>
 
+      <div class="remote-hint">
+        <b>↑↓←→</b> Mover &nbsp;•&nbsp; <b>OK x2</b> Pantalla Completa &nbsp;•&nbsp; <b>0-9 / CH±</b> Cambiar Canal &nbsp;•&nbsp; <b>BACK</b> Salir
+      </div>
+
       <div class="top-actions">
-        <input type="text" id="searchInput" class="search-input" placeholder="Buscar canal..." autocomplete="off">
-        <button type="button" id="openM3uBtn" class="btn">+ Lista M3U</button>
+        <input type="text" id="searchInput" class="search-input tv-focusable" placeholder="Buscar canal..." autocomplete="off">
+        <button type="button" id="openM3uBtn" class="btn tv-focusable">+ M3U</button>
       </div>
     </header>
 
-    <!-- Pestañas de países -->
+    <!-- Barra de países y categorías -->
     <nav id="countryTabs" class="country-tabs" aria-label="Países"></nav>
 
     <!-- Cuerpo principal -->
     <main class="main-grid">
-      <!-- Columna izquierda: Reproductor + Info -->
+      <!-- Izquierda: Reproductor -->
       <section class="player-column">
         <div id="playerBox" class="player-box">
           <div class="player-ratio">
             <video id="videoPlayer" playsinline webkit-playsinline preload="auto"></video>
 
-            <!-- HUD superior (se oculta a los 3 segundos) -->
+            <!-- HUD superior (desaparece a los 3s) -->
             <div id="playerTopHud" class="player-top-hud">
               <div id="hudChannelName" class="hud-channel-name">Sudamérica TV</div>
-              <button type="button" id="exitFsBtn" class="ctrl-btn" style="display:none;">✕ Salir</button>
+              <button type="button" id="exitFsBtn" class="ctrl-btn tv-focusable" style="display:none;">✕ Salir (BACK)</button>
             </div>
 
-            <!-- Overlay de estado (espera / cargando / eliminado) -->
+            <!-- Overlay central -->
             <div id="statusOverlay" class="status-overlay">
               <div id="statusSpinner" class="spinner" style="display:none;"></div>
-              <div id="statusTitle" class="status-title">Elige un canal para empezar</div>
-              <div id="statusDesc" class="status-desc">Solo se muestran canales con buena señal verificada. Usa las flechas y OK o toca un canal.</div>
+              <div id="statusTitle" class="status-title">Elige un canal con ↑ ↓ y presiona OK</div>
+              <div id="statusDesc" class="status-desc">Los canales están fijos y numerados por país. Presiona OK una segunda vez en el mismo canal para verlo en Pantalla Completa.</div>
             </div>
 
-            <!-- Barra de controles (se oculta a los 3 segundos para imagen nítida) -->
+            <!-- Controles flotantes (se ocultan a los 3s) -->
             <div id="playerControls" class="player-controls">
-              <div class="controls-row">
-                <button type="button" id="playPauseBtn" class="ctrl-btn" title="Pausar / Reanudar">⏸</button>
-                <button type="button" id="prevBtn" class="ctrl-btn" title="Canal anterior">▲ Ant</button>
-                <button type="button" id="nextBtn" class="ctrl-btn" title="Canal siguiente">▼ Sig</button>
+              <div class="controls-row" id="controlsRow1">
+                <button type="button" id="playPauseBtn" class="ctrl-btn tv-focusable" title="Pausar / Reanudar">⏸ Pausa</button>
+                <button type="button" id="prevBtn" class="ctrl-btn tv-focusable" title="Canal anterior">▲ Ant</button>
+                <button type="button" id="nextBtn" class="ctrl-btn tv-focusable" title="Canal siguiente">▼ Sig</button>
 
                 <div class="volume-group">
-                  <button type="button" id="muteBtn" class="vol-btn" title="Silenciar / Activar sonido">🔊</button>
+                  <button type="button" id="muteBtn" class="vol-btn tv-focusable" title="Silenciar / Sonido">🔊</button>
                   <input type="range" id="volumeSlider" class="vol-slider" min="0" max="100" value="100" aria-label="Volumen">
                 </div>
 
@@ -1111,34 +1099,35 @@
                 </span>
               </div>
 
-              <div class="controls-row">
-                <button type="button" id="fitContainBtn" class="ctrl-btn active-mode">Ajustar</button>
-                <button type="button" id="fitCoverBtn" class="ctrl-btn">Rellenar</button>
-                <button type="button" id="fitFillBtn" class="ctrl-btn">Expandir</button>
-                <button type="button" id="fullscreenBtn" class="ctrl-btn btn-primary">⛶ Pantalla Completa</button>
+              <div class="controls-row" id="controlsRow2">
+                <button type="button" id="fitContainBtn" class="ctrl-btn tv-focusable active-mode">Ajustar</button>
+                <button type="button" id="fitCoverBtn" class="ctrl-btn tv-focusable">Rellenar</button>
+                <button type="button" id="fitFillBtn" class="ctrl-btn tv-focusable">Expandir</button>
+                <button type="button" id="qualityCapBtn" class="ctrl-btn tv-focusable" title="Arranca ligero (320p) y sube automático hasta el tope elegido">⚡ Auto 720p</button>
+                <button type="button" id="fullscreenBtn" class="ctrl-btn btn-primary tv-focusable">⛶ Pantalla Completa</button>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Tarjeta del canal actual -->
+        <!-- Información del canal actual -->
         <div class="now-playing-card">
           <div class="np-left">
             <div id="npLogo" class="np-logo">TV</div>
             <div style="min-width:0;">
               <span id="npBadge" class="np-badge">En espera</span>
               <div id="npTitle" class="np-title">Ningún canal reproduciendo</div>
-              <div id="npSub" class="np-sub">Selecciona un canal verificado de la lista</div>
+              <div id="npSub" class="np-sub">Usa las flechas del control remoto y pulsa OK</div>
             </div>
           </div>
           <div class="np-actions">
-            <button type="button" id="favCurrentBtn" class="btn">★ Favorito</button>
-            <button type="button" id="expandBtn" class="btn btn-primary">⛶ Ampliar</button>
+            <button type="button" id="favCurrentBtn" class="btn tv-focusable">★ Favorito</button>
+            <button type="button" id="expandBtn" class="btn btn-primary tv-focusable">⛶ Pantalla Completa</button>
           </div>
         </div>
       </section>
 
-      <!-- Columna derecha: Lista de canales verificados -->
+      <!-- Derecha: Lista de canales numerados y fijos -->
       <aside class="sidebar-column">
         <div class="sidebar-header">
           <div class="sidebar-title-wrap">
@@ -1146,40 +1135,35 @@
             <span id="channelCount" class="count-pill">0</span>
           </div>
           <div class="sidebar-btns">
-            <span class="ok-tag" style="padding:5px 8px; font-size:11px;">✓ Solo Señal OK</span>
-            <button type="button" id="reloadBtn" class="btn btn-sm">↻ Re-escanear</button>
+            <button type="button" id="reloadBtn" class="btn btn-sm tv-focusable">↻ Actualizar</button>
           </div>
         </div>
 
-        <!-- Aviso discreto mientras descubre canales extra en segundo plano -->
         <div id="bgScanBanner" class="bg-scan-banner">
           <div class="mini-spin"></div>
-          <span id="bgScanText">Buscando más canales con buena señal...</span>
+          <span id="bgScanText">Buscando canales activos del país...</span>
         </div>
 
-        <div id="channelList" class="channel-list">
-          <div class="scan-box">
-            <div class="scan-spinner"></div>
-            <div class="scan-title">Preparando escáner de señal...</div>
-            <div class="scan-sub">Descartando canales caídos o lentos</div>
-          </div>
-        </div>
+        <div id="channelList" class="channel-list"></div>
       </aside>
     </main>
   </div>
 
-  <!-- Notificación flotante -->
+  <!-- OSD para marcar número de canal con el control remoto (0-9) -->
+  <div id="osdNumber" class="osd-channel-number"></div>
+
+  <!-- Toast -->
   <div id="toastBox" class="toast-box"></div>
 
-  <!-- Modal para agregar lista M3U externa -->
+  <!-- Modal Lista M3U -->
   <div id="m3uModal" class="modal-backdrop">
     <div class="modal-card">
       <div class="modal-title">Agregar Lista M3U Personalizada</div>
-      <div class="modal-sub">Pega la URL de una lista pública .m3u o .m3u8. Solo se agregarán los canales que respondan con buena señal.</div>
-      <input type="text" id="m3uUrlInput" class="modal-input" placeholder="https://ejemplo.com/lista.m3u">
+      <div class="modal-sub">Pega la URL de una lista pública .m3u o .m3u8.</div>
+      <input type="text" id="m3uUrlInput" class="modal-input tv-focusable" placeholder="https://ejemplo.com/lista.m3u">
       <div class="modal-actions">
-        <button type="button" id="closeM3uBtn" class="btn">Cancelar</button>
-        <button type="button" id="loadM3uBtn" class="btn btn-primary">Filtrar y Cargar</button>
+        <button type="button" id="closeM3uBtn" class="btn tv-focusable">Cancelar</button>
+        <button type="button" id="loadM3uBtn" class="btn btn-primary tv-focusable">Cargar</button>
       </div>
     </div>
   </div>
@@ -1189,7 +1173,7 @@
       'use strict';
 
       // =========================================================================
-      // 1. UTILIDADES SEGURAS DE ALMACENAMIENTO (webOS, PC, Móvil y Sandbox)
+      // 1. UTILIDADES SEGURAS DE ALMACENAMIENTO Y FORMATO
       // =========================================================================
       function safeGetStorage(key, fallbackVal) {
         try {
@@ -1206,94 +1190,137 @@
         } catch (e) {}
       }
 
-      // =========================================================================
-      // 2. CONFIGURACION DE PAISES Y SEÑALES BASE ESTABLES
-      // =========================================================================
-      var COUNTRIES = [
-        { id: 'fav', code: '★', name: 'Favoritos' },
-        { id: 'pe', code: 'PE', name: 'Perú', m3u: 'https://iptv-org.github.io/iptv/countries/pe.m3u' },
-        { id: 'ar', code: 'AR', name: 'Argentina', m3u: 'https://iptv-org.github.io/iptv/countries/ar.m3u' },
-        { id: 'co', code: 'CO', name: 'Colombia', m3u: 'https://iptv-org.github.io/iptv/countries/co.m3u' },
-        { id: 'cl', code: 'CL', name: 'Chile', m3u: 'https://iptv-org.github.io/iptv/countries/cl.m3u' },
-        { id: 'ec', code: 'EC', name: 'Ecuador', m3u: 'https://iptv-org.github.io/iptv/countries/ec.m3u' },
-        { id: 'mx', code: 'MX', name: 'México', m3u: 'https://iptv-org.github.io/iptv/countries/mx.m3u' },
-        { id: 'bo', code: 'BO', name: 'Bolivia', m3u: 'https://iptv-org.github.io/iptv/countries/bo.m3u' },
-        { id: 'py', code: 'PY', name: 'Paraguay', m3u: 'https://iptv-org.github.io/iptv/countries/py.m3u' },
-        { id: 'uy', code: 'UY', name: 'Uruguay', m3u: 'https://iptv-org.github.io/iptv/countries/uy.m3u' },
-        { id: 've', code: 'VE', name: 'Venezuela', m3u: 'https://iptv-org.github.io/iptv/countries/ve.m3u' },
-        { id: 'cr', code: 'CR', name: 'Costa Rica', m3u: 'https://iptv-org.github.io/iptv/countries/cr.m3u' },
-        { id: 'pa', code: 'PA', name: 'Panamá', m3u: 'https://iptv-org.github.io/iptv/countries/pa.m3u' },
-        { id: 'do', code: 'DO', name: 'Rep. Dominicana', m3u: 'https://iptv-org.github.io/iptv/countries/do.m3u' },
-        { id: 'lat', code: 'LA', name: 'Latino General', m3u: 'https://iptv-org.github.io/iptv/languages/spa.m3u' }
-      ];
+      function padNum(n) {
+        return n < 10 ? ('0' + n) : String(n);
+      }
 
-      // Señales internacionales abiertas de muy alta estabilidad (también pasan el filtro)
-      var STABLE_GLOBAL_CHANNELS = [
+      // =========================================================================
+      // 2. CATÁLOGO DE PAÍSES, CINE Y CANALES INTERNACIONALES
+      // =========================================================================
+      var INTL_CANDIDATE_CHANNELS = [
         {
           name: 'DW Español',
           url: 'https://dwamdstream104.akamaized.net/hls/live/2015530/dwstream104/index.m3u8',
-          logo: '',
-          group: 'Latino General'
+          group: 'Internacional'
         },
         {
           name: 'France 24 Español',
           url: 'https://static.france24.com/live/F24_ES_LO_HLS/live_web.m3u8',
-          logo: '',
-          group: 'Latino General'
+          group: 'Internacional'
         },
         {
           name: 'RT en Español',
           url: 'https://rt-esp.rttv.com/dvr/rtesp/playlist.m3u8',
-          logo: '',
-          group: 'Latino General'
+          group: 'Internacional'
         },
         {
           name: 'Euronews Español',
           url: 'https://rakuten-euronews-4-es.samsung.wurl.tv/playlist.m3u8',
-          logo: '',
-          group: 'Latino General'
-        },
-        {
-          name: 'Telesur HD',
-          url: 'https://cdnesmain.telesur.ultrabase.net/mbliveMain/hd/playlist.m3u8',
-          logo: '',
-          group: 'Latino General'
-        },
-        {
-          name: 'CGTN Español',
-          url: 'https://espanol-livews.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8TbNBSTnFu4A220802cd/playlist.m3u8',
-          logo: '',
-          group: 'Latino General'
+          group: 'Internacional'
         },
         {
           name: '24 Horas RTVE',
           url: 'https://ztnr.rtve.es/ztnr/1694255.m3u8',
-          logo: '',
-          group: 'Noticias Español'
+          group: 'España'
         },
         {
-          name: 'Canal 26 Noticias',
-          url: 'https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8',
-          logo: '',
-          group: 'Noticias'
+          name: 'Telesur',
+          url: 'https://cdnesmain.telesur.ultrabase.net/mbliveMain/hd/playlist.m3u8',
+          group: 'Latinoamérica'
         },
         {
-          name: 'TV UNAM',
-          url: 'https://tv.unam.mx/live/tvunam/playlist.m3u8',
-          logo: '',
-          group: 'Cultura'
+          name: 'CGTN Español',
+          url: 'https://espanol-livews.cgtn.com/hls/LSveOGBaBw41Ea7ukkVAUdKQ220802LSTexu6xAuFH8TbNBSTnFu4A220802cd/playlist.m3u8',
+          group: 'Internacional'
         }
       ];
 
-      // Filtro de canales de cable premium que suelen venir geobloqueados o caídos
-      var BLOCKED_REGEX = /\b(a&e|axn|hbo|espn|disney|fox sports|tnt|warner|star channel|history|discovery|nat geo|national geographic|sony|universal|cinemax|paramount|mtv|nickelodeon|cartoon network|syfy|amc|directv|win sports|goltv|tyc sports|movistar|clear\s*tv)\b/i;
+      // Cada país muestra EXCLUSIVAMENTE canales de ese país
+      var COUNTRIES = [
+        { id: 'pe', code: 'PE', name: 'Perú', m3u: 'https://iptv-org.github.io/iptv/countries/pe.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_peru.m3u8' },
+        { id: 'movies', code: 'CINE', name: 'Cine y Series', m3u: 'https://iptv-org.github.io/iptv/languages/spa.m3u', freeTv: '' },
+        { id: 'ar', code: 'AR', name: 'Argentina', m3u: 'https://iptv-org.github.io/iptv/countries/ar.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_argentina.m3u8' },
+        { id: 'co', code: 'CO', name: 'Colombia', m3u: 'https://iptv-org.github.io/iptv/countries/co.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_colombia.m3u8' },
+        { id: 'cl', code: 'CL', name: 'Chile', m3u: 'https://iptv-org.github.io/iptv/countries/cl.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_chile.m3u8' },
+        { id: 'ec', code: 'EC', name: 'Ecuador', m3u: 'https://iptv-org.github.io/iptv/countries/ec.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_ecuador.m3u8' },
+        { id: 'mx', code: 'MX', name: 'México', m3u: 'https://iptv-org.github.io/iptv/countries/mx.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_mexico.m3u8' },
+        { id: 'bo', code: 'BO', name: 'Bolivia', m3u: 'https://iptv-org.github.io/iptv/countries/bo.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_bolivia.m3u8' },
+        { id: 'py', code: 'PY', name: 'Paraguay', m3u: 'https://iptv-org.github.io/iptv/countries/py.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_paraguay.m3u8' },
+        { id: 'uy', code: 'UY', name: 'Uruguay', m3u: 'https://iptv-org.github.io/iptv/countries/uy.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_uruguay.m3u8' },
+        { id: 've', code: 'VE', name: 'Venezuela', m3u: 'https://iptv-org.github.io/iptv/countries/ve.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_venezuela.m3u8' },
+        { id: 'cr', code: 'CR', name: 'Costa Rica', m3u: 'https://iptv-org.github.io/iptv/countries/cr.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_costa_rica.m3u8' },
+        { id: 'pa', code: 'PA', name: 'Panamá', m3u: 'https://iptv-org.github.io/iptv/countries/pa.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_panama.m3u8' },
+        { id: 'do', code: 'DO', name: 'Rep. Dominicana', m3u: 'https://iptv-org.github.io/iptv/countries/do.m3u', freeTv: 'https://raw.githubusercontent.com/Free-TV/IPTV/master/playlists/playlist_dominican_republic.m3u8' },
+        { id: 'intl', code: 'INT', name: 'Internacional', m3u: '', freeTv: '' },
+        { id: 'fav', code: '★', name: 'Favoritos', m3u: '', freeTv: '' }
+      ];
+
+      // Canales nacionales prioritarios por país (se escanean primero y aparecen arriba si tienen señal estable <=720p)
+      var PRIORITY_NATIONAL_REGEX = {
+        pe: /\b(am[eé]rica\s*(tv|televisi[oó]n|internacional|per[uú])|panamericana|tv\s*per[uú]|exitosa|latina(\s*tv|\s*televisi[oó]n)?|atv(\s*m[aá]s|\s*sur|\s*hd)?|global\s*tv|red\s*global|willax|nativa|rpp|canal\s*n|sol\s*tv|karibe[ñn]a|congreso|usmp)\b/i,
+        movies: /\b(cine\s*latino|cine\s*mexicano|de\s*pel[ií]cula|pluto\s*tv\s*(cine|pel[ií]cula|series|novelas|acci[oó]n|comedia|terror|suspenso|drama|cl[aá]sic)|canela|vix|runtime\s*(cine|acci[oó]n|comedia|terror|crimen|romance|cl[aá]sic|series)|golden|multipremier|tlnovelas)\b/i
+      };
+
+      // Filtro estricto de Cine y Series en Español Latino (solo desde lista en español, excluyendo España, inglés y portugués)
+      var LATINO_MOVIE_INCLUDE_REGEX = /(group-title="[^"]*(movies|series|classic|comedy|drama|entertainment)[^"]*"|\b(cine|pel[ií]cula|pel[ií]culas|series|novela|novelas|telenovela|acci[oó]n|comedia|terror|suspenso|romance|drama|cl[aá]sico|cl[aá]sicos|cinelatino|cinecanal|golden|multipremier|de\s*pel[ií]cula|vix|canela)\b)/i;
+      var NON_LATINO_EXCLUDE_REGEX = /(\.(es|br|pt|us|gb|uk|fr|it|de|ru|in|cn|jp|kr|gq)"|\b(espa[ñn]a|spain|rtve|atres|mediaset|telecinco|antena\s*3|cuatro|la\s*sexta|catal|galic|eusk|vasc|andaluc|madrid|barcelona|valencia|rakuten\s*tv\s*espa[ñn]a|brasil|brazil|portugu[eê]s|filmes|dublado|legendado|globo|sbt|record|band|english|movies|cinema|horror|thriller|action|comedy|crime|western|kids|news|noticias|deportes|sports|m[uú]sica|music|religi|iglesia|cristian|radio|tv\s*p[uú]blica|congreso)\b)/i;
+
+      var BLOCKED_REGEX = /\b(a&e|axn|hbo|espn|disney|fox|fx|food network|tnt|warner|star channel|history|discovery|nat geo|national geographic|sony|universal|cinemax|paramount|mtv|nickelodeon|cartoon network|syfy|amc|directv|win sports|goltv|tyc sports|movistar|clear\s*tv)\b/i;
 
       // =========================================================================
-      // 3. REFERENCIAS AL DOM
+      // 3. ESTADO GLOBAL Y REFERENCIAS DEL DOM
       // =========================================================================
+      var state = {
+        activeCountry: 'pe',
+        channels: [],
+        favorites: [],
+        countryCache: {},
+        currentChannel: null,
+        currentChannelNumber: 0,
+        hls: null,
+        isFullscreen: false,
+        fitMode: 'contain',
+        maxQualityHeight: parseInt(safeGetStorage('sudamerica_tv_maxq_v2', '720'), 10) || 720,
+        searchQuery: '',
+        controlsTimer: null,
+        playTimeout: null,
+        hasStartedPlayback: false,
+        scanSessionId: 0,
+        activeScanXhrs: [],
+        osdBuffer: '',
+        osdTimer: null
+      };
+
+      if (state.maxQualityHeight !== 480 && state.maxQualityHeight !== 720 && state.maxQualityHeight !== 1080) {
+        state.maxQualityHeight = 720;
+      }
+
+      try {
+        var parsedFavs = JSON.parse(safeGetStorage('sudamerica_tv_favs_v14', '[]'));
+        var parsedCache = JSON.parse(safeGetStorage('sudamerica_tv_cache_v25', '{}'));
+        state.favorites = Array.isArray(parsedFavs) ? parsedFavs : [];
+        state.countryCache = (parsedCache && typeof parsedCache === 'object' && !Array.isArray(parsedCache)) ? parsedCache : {};
+      } catch (e) {
+        state.favorites = [];
+        state.countryCache = {};
+      }
+
+      function saveMemory() {
+        safeSetStorage('sudamerica_tv_favs_v14', JSON.stringify(state.favorites));
+        try {
+          safeSetStorage('sudamerica_tv_cache_v25', JSON.stringify(state.countryCache));
+        } catch (e) {}
+      }
+
       var els = {
         countryTabs: document.getElementById('countryTabs'),
+        channelList: document.getElementById('channelList'),
+        sidebarTitle: document.getElementById('sidebarTitle'),
+        channelCount: document.getElementById('channelCount'),
+        bgScanBanner: document.getElementById('bgScanBanner'),
+        bgScanText: document.getElementById('bgScanText'),
         searchInput: document.getElementById('searchInput'),
+        reloadBtn: document.getElementById('reloadBtn'),
         playerBox: document.getElementById('playerBox'),
         video: document.getElementById('videoPlayer'),
         playerTopHud: document.getElementById('playerTopHud'),
@@ -1313,19 +1340,15 @@
         fitContainBtn: document.getElementById('fitContainBtn'),
         fitCoverBtn: document.getElementById('fitCoverBtn'),
         fitFillBtn: document.getElementById('fitFillBtn'),
+        qualityCapBtn: document.getElementById('qualityCapBtn'),
         fullscreenBtn: document.getElementById('fullscreenBtn'),
+        expandBtn: document.getElementById('expandBtn'),
+        favCurrentBtn: document.getElementById('favCurrentBtn'),
         npLogo: document.getElementById('npLogo'),
         npBadge: document.getElementById('npBadge'),
         npTitle: document.getElementById('npTitle'),
         npSub: document.getElementById('npSub'),
-        favCurrentBtn: document.getElementById('favCurrentBtn'),
-        expandBtn: document.getElementById('expandBtn'),
-        sidebarTitle: document.getElementById('sidebarTitle'),
-        channelCount: document.getElementById('channelCount'),
-        reloadBtn: document.getElementById('reloadBtn'),
-        bgScanBanner: document.getElementById('bgScanBanner'),
-        bgScanText: document.getElementById('bgScanText'),
-        channelList: document.getElementById('channelList'),
+        osdNumber: document.getElementById('osdNumber'),
         toastBox: document.getElementById('toastBox'),
         openM3uBtn: document.getElementById('openM3uBtn'),
         m3uModal: document.getElementById('m3uModal'),
@@ -1335,73 +1358,16 @@
       };
 
       // =========================================================================
-      // 4. ESTADO DE LA APLICACION
+      // 4. NOTIFICACIONES, OVERLAY Y AUTO-OCULTAR CONTROLES
       // =========================================================================
-      var state = {
-        activeCountry: safeGetStorage('sudamerica_tv_country', 'pe'),
-        channels: [],
-        filteredChannels: [],
-        currentChannel: null,
-        favorites: [],
-        deadUrls: {},
-        verifiedUrls: {},
-        verifiedCache: {}, // Cache por país SOLO con canales que pasaron el escáner
-        hlsInstance: null,
-        isFullscreen: false,
-        searchQuery: '',
-        playToken: 0,
-        scanToken: 0,
-        loadTimer: null,
-        stallCount: 0,
-        hudTimer: null,
-        toastTimer: null,
-        userPaused: false
-      };
-
-      // Memoria limpia v15 (desbloquea canales que antes quedaban fuera)
-      try {
-        state.favorites = JSON.parse(safeGetStorage('sudamerica_tv_favs_v14', '[]'));
-        state.deadUrls = JSON.parse(safeGetStorage('sudamerica_tv_dead_v15', '{}'));
-      } catch (e) {
-        state.favorites = [];
-        state.deadUrls = {};
-      }
-
-      function saveMemory() {
-        safeSetStorage('sudamerica_tv_favs_v14', JSON.stringify(state.favorites));
-        safeSetStorage('sudamerica_tv_dead_v15', JSON.stringify(state.deadUrls));
-      }
-
-      // =========================================================================
-      // 5. NOTIFICACIONES Y OCULTADO DE CONTROLES A LOS 3 SEGUNDOS
-      // =========================================================================
+      var toastTimer = null;
       function showToast(msg) {
         els.toastBox.textContent = msg;
         els.toastBox.classList.add('show');
-        if (state.toastTimer) clearTimeout(state.toastTimer);
-        state.toastTimer = setTimeout(function () {
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
           els.toastBox.classList.remove('show');
         }, 2800);
-      }
-
-      function showControlsTemporarily() {
-        els.playerControls.classList.remove('controls-hidden');
-        els.playerTopHud.classList.remove('controls-hidden');
-
-        if (state.hudTimer) {
-          clearTimeout(state.hudTimer);
-          state.hudTimer = null;
-        }
-
-        // Ocultar iconos y textos a los 3 segundos si el video está reproduciendo
-        if (state.currentChannel && !els.video.paused) {
-          state.hudTimer = setTimeout(function () {
-            if (state.currentChannel && !els.video.paused) {
-              els.playerControls.classList.add('controls-hidden');
-              els.playerTopHud.classList.add('controls-hidden');
-            }
-          }, 3000);
-        }
       }
 
       function setOverlay(visible, loading, title, desc) {
@@ -1415,156 +1381,827 @@
         els.statusDesc.textContent = desc || '';
       }
 
-      // =========================================================================
-      // 6. VOLUMEN (ACTIVO AL 100% DESDE EL ARRANQUE)
-      // =========================================================================
-      els.video.muted = false;
-      els.video.volume = 1.0;
-
-      function updateVolumeUI() {
-        var vol = Math.round(els.video.volume * 100);
-        if (els.video.muted || vol === 0) {
-          els.muteBtn.textContent = '🔇';
-          els.volumeSlider.value = 0;
-        } else {
-          els.muteBtn.textContent = vol < 50 ? '🔉' : '🔊';
-          els.volumeSlider.value = vol;
+      function showControlsTemporarily() {
+        els.playerControls.classList.remove('controls-hidden');
+        els.playerTopHud.classList.remove('controls-hidden');
+        clearTimeout(state.controlsTimer);
+        if (state.hasStartedPlayback && !els.video.paused) {
+          state.controlsTimer = setTimeout(function () {
+            els.playerControls.classList.add('controls-hidden');
+            els.playerTopHud.classList.add('controls-hidden');
+          }, 3000);
         }
       }
 
-      els.muteBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        if (els.video.muted || els.video.volume === 0) {
-          els.video.muted = false;
-          if (els.video.volume === 0) els.video.volume = 1.0;
-        } else {
-          els.video.muted = true;
+      // =========================================================================
+      // 5. RED, PARSEO M3U Y VERIFICADOR ANTI-1080P
+      // =========================================================================
+      function fetchTextXHR(url, timeoutMs, callback) {
+        var done = false;
+        var xhr = new XMLHttpRequest();
+        try {
+          xhr.open('GET', url, true);
+          xhr.timeout = timeoutMs;
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && !done) {
+              done = true;
+              if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) {
+                callback(null, xhr.responseText);
+              } else {
+                callback(new Error('HTTP ' + xhr.status), null);
+              }
+            }
+          };
+          xhr.ontimeout = function () {
+            if (!done) {
+              done = true;
+              callback(new Error('Timeout'), null);
+            }
+          };
+          xhr.onerror = function () {
+            if (!done) {
+              done = true;
+              callback(new Error('Network'), null);
+            }
+          };
+          xhr.send();
+        } catch (err) {
+          if (!done) {
+            done = true;
+            callback(err, null);
+          }
         }
-        updateVolumeUI();
-        showControlsTemporarily();
-      });
+        return xhr;
+      }
 
-      els.volumeSlider.addEventListener('input', function (e) {
-        e.stopPropagation();
-        var val = parseInt(this.value, 10) / 100;
-        els.video.volume = val;
-        els.video.muted = (val === 0);
-        updateVolumeUI();
-        showControlsTemporarily();
-      });
+      function isNationalPriority(countryId, name) {
+        var rx = PRIORITY_NATIONAL_REGEX[countryId];
+        return rx ? rx.test(name) : false;
+      }
+
+      function parseM3U(text, defaultGroup, countryId) {
+        var lines = text.split(/\r?\n/);
+        var list = [];
+        var current = null;
+        var isHttpsPage = (window.location.protocol === 'https:');
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].trim();
+          if (!line) continue;
+          if (line.indexOf('#EXTINF:') === 0) {
+            var commaIdx = line.lastIndexOf(',');
+            var rawName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : 'Canal TV';
+            rawName = rawName.replace(/\[[^\]]*\]/g, '').replace(/\s+/g, ' ').trim();
+            var groupMatch = line.match(/group-title="([^"]*)"/i);
+            current = {
+              name: rawName || 'Canal TV',
+              group: (groupMatch && groupMatch[1]) ? groupMatch[1] : defaultGroup,
+              extinf: line
+            };
+          } else if (line.indexOf('http://') === 0 || line.indexOf('https://') === 0) {
+            if (current) {
+              var isBlocked = BLOCKED_REGEX.test(current.name);
+              var passesMovieFilter = true;
+              if (countryId === 'movies') {
+                var fullMeta = current.extinf + ' ' + current.name;
+                passesMovieFilter = LATINO_MOVIE_INCLUDE_REGEX.test(fullMeta) && !NON_LATINO_EXCLUDE_REGEX.test(fullMeta);
+              }
+              if (!isBlocked && passesMovieFilter && (!isHttpsPage || line.indexOf('https://') === 0)) {
+                list.push({
+                  name: current.name,
+                  group: current.group,
+                  url: line,
+                  priority: isNationalPriority(countryId, current.name)
+                });
+              }
+              current = null;
+            }
+          }
+        }
+        return list;
+      }
+
+      function stopBackgroundScan() {
+        state.scanSessionId++;
+        for (var i = 0; i < state.activeScanXhrs.length; i++) {
+          try { state.activeScanXhrs[i].abort(); } catch (e) {}
+        }
+        state.activeScanXhrs = [];
+        els.bgScanBanner.classList.remove('active');
+      }
+
+      // Comprueba si un stream m3u8 responde rápido y ofrece <=720p (descarta 1080p fijos)
+      function probeChannelStream(ch, sessionId, callback) {
+        if (sessionId !== state.scanSessionId) return;
+
+        var xhr = fetchTextXHR(ch.url, 3200, function (err, text) {
+          if (sessionId !== state.scanSessionId) return;
+          if (err || !text || text.indexOf('#EXTM3U') === -1) {
+            callback(false, null);
+            return;
+          }
+
+          var isMaster = text.indexOf('#EXT-X-STREAM-INF') !== -1;
+          var isMedia = text.indexOf('#EXTINF') !== -1;
+          if (!isMaster && !isMedia) {
+            callback(false, null);
+            return;
+          }
+
+          // Si es playlist maestra, revisar que al menos una variante sea <= 720p
+          if (isMaster) {
+            var resMatches = text.match(/RESOLUTION=(\d+)x(\d+)/gi);
+            if (resMatches && resMatches.length > 0) {
+              var hasLightVariant = false;
+              for (var r = 0; r < resMatches.length; r++) {
+                var parts = resMatches[r].split('x');
+                var h = parseInt(parts[1], 10) || 0;
+                if (h > 0 && h <= 760) {
+                  hasLightVariant = true;
+                  break;
+                }
+              }
+              if (!hasLightVariant) {
+                callback(false, null);
+                return;
+              }
+            }
+          } else {
+            // Si es playlist de calidad única fija en 1080p/4K (no puede arrancar en 320p/480p), descartar para evitar cuelgues
+            if (/\b(1080p|2160p|4k|uhd)\b/i.test(ch.name)) {
+              callback(false, null);
+              return;
+            }
+          }
+
+          callback(true, ch);
+        });
+
+        state.activeScanXhrs.push(xhr);
+      }
+
+      function sortChannelsFixed(list) {
+        return list.slice().sort(function (a, b) {
+          var pa = a.priority ? 0 : 1;
+          var pb = b.priority ? 0 : 1;
+          if (pa !== pb) return pa - pb;
+          return a.name.toLowerCase().localeCompare(b.name.toLowerCase());
+        });
+      }
+
+      function runVerificationScan(countryId, candidates, sessionId) {
+        if (sessionId !== state.scanSessionId) return;
+
+        // Deduplicar por URL y poner prioritarios primero
+        var seen = {};
+        var unique = [];
+        for (var i = 0; i < candidates.length; i++) {
+          var c = candidates[i];
+          if (!c || !c.url || seen[c.url]) continue;
+          seen[c.url] = true;
+          unique.push(c);
+        }
+
+        // Prioritarios primero, luego alfabético, límite razonable para no saturar TV
+        unique = sortChannelsFixed(unique).slice(0, 180);
+
+        if (unique.length === 0) {
+          els.bgScanBanner.classList.remove('active');
+          if (state.channels.length === 0) {
+            renderChannels();
+          }
+          return;
+        }
+
+        els.bgScanBanner.classList.add('active');
+        els.bgScanText.textContent = 'Verificando señales rápidas (máx 720p): 0 / ' + unique.length;
+
+        var verifiedMap = {};
+        var verifiedList = [];
+        var idx = 0;
+        var completed = 0;
+        var maxConcurrent = 6;
+        var inFlight = 0;
+
+        function pump() {
+          if (sessionId !== state.scanSessionId) return;
+
+          while (inFlight < maxConcurrent && idx < unique.length) {
+            (function (candidate) {
+              inFlight++;
+              probeChannelStream(candidate, sessionId, function (ok, validCh) {
+                if (sessionId !== state.scanSessionId) return;
+                inFlight--;
+                completed++;
+
+                if (ok && validCh && !verifiedMap[validCh.url]) {
+                  verifiedMap[validCh.url] = true;
+                  verifiedList.push({
+                    name: validCh.name.replace(/\(\s*1080p\s*\)/gi, '(HD)').trim(),
+                    group: validCh.group,
+                    url: validCh.url,
+                    priority: !!validCh.priority
+                  });
+
+                  state.channels = sortChannelsFixed(verifiedList);
+                  state.countryCache[countryId] = state.channels;
+                  renderChannels();
+                }
+
+                els.bgScanText.textContent = 'Verificando señales (máx 720p): ' + completed + ' / ' + unique.length + ' (' + verifiedList.length + ' OK)';
+
+                if (completed >= unique.length) {
+                  els.bgScanBanner.classList.remove('active');
+                  saveMemory();
+                  if (verifiedList.length === 0) {
+                    renderChannels();
+                  }
+                } else {
+                  pump();
+                }
+              });
+            })(unique[idx]);
+            idx++;
+          }
+        }
+
+        pump();
+      }
 
       // =========================================================================
-      // 7. PANTALLA COMPLETA REAL (PC/MOVIL + RESPALDO LG webOS)
+      // 6. PESTAÑAS DE PAÍSES Y CARGA DE LISTAS
       // =========================================================================
-      function updateFullscreenUI(active) {
-        state.isFullscreen = active;
+      function renderCountryTabs() {
+        els.countryTabs.innerHTML = '';
+        for (var i = 0; i < COUNTRIES.length; i++) {
+          (function (c) {
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'country-tab tv-focusable' + (state.activeCountry === c.id ? ' active' : '');
+            btn.setAttribute('data-country', c.id);
+            btn.innerHTML = '<span class="country-code">' + c.code + '</span>' + c.name;
+            btn.addEventListener('click', function () {
+              selectCountry(c.id, false);
+            });
+            els.countryTabs.appendChild(btn);
+          })(COUNTRIES[i]);
+        }
+      }
+
+      function selectCountry(countryId, forceRefresh) {
+        stopBackgroundScan();
+        state.activeCountry = countryId;
+        state.searchQuery = '';
+        els.searchInput.value = '';
+
+        var countryObj = null;
+        for (var i = 0; i < COUNTRIES.length; i++) {
+          if (COUNTRIES[i].id === countryId) {
+            countryObj = COUNTRIES[i];
+            break;
+          }
+        }
+        if (!countryObj) countryObj = COUNTRIES[0];
+
+        els.sidebarTitle.textContent = countryObj.name;
+        renderCountryTabs();
+
+        if (countryId === 'fav') {
+          state.channels = sortChannelsFixed(state.favorites);
+          renderChannels();
+          return;
+        }
+
+        // Si ya tenemos caché y no pidieron actualizar, cargar instantáneo
+        if (!forceRefresh && state.countryCache[countryId] && state.countryCache[countryId].length > 0) {
+          state.channels = sortChannelsFixed(state.countryCache[countryId]);
+          renderChannels();
+          return;
+        }
+
+        state.channels = [];
+        renderChannels();
+
+        var sessionId = state.scanSessionId;
+
+        if (countryId === 'intl') {
+          runVerificationScan('intl', INTL_CANDIDATE_CHANNELS, sessionId);
+          return;
+        }
+
+        els.bgScanBanner.classList.add('active');
+        els.bgScanText.textContent = 'Descargando guía de ' + countryObj.name + '...';
+
+        var urlsToFetch = [];
+        if (countryObj.freeTv) urlsToFetch.push(countryObj.freeTv);
+        if (countryObj.m3u) urlsToFetch.push(countryObj.m3u);
+
+        var combined = [];
+        var finished = 0;
+
+        for (var u = 0; u < urlsToFetch.length; u++) {
+          (function (srcUrl) {
+            var xhr = fetchTextXHR(srcUrl, 7000, function (err, text) {
+              if (sessionId !== state.scanSessionId) return;
+              finished++;
+              if (!err && text) {
+                var parsed = parseM3U(text, countryObj.name, countryId);
+                for (var p = 0; p < parsed.length; p++) {
+                  combined.push(parsed[p]);
+                }
+              }
+              if (finished >= urlsToFetch.length) {
+                runVerificationScan(countryId, combined, sessionId);
+              }
+            });
+            state.activeScanXhrs.push(xhr);
+          })(urlsToFetch[u]);
+        }
+      }
+
+      // =========================================================================
+      // 7. FAVORITOS Y RENDERIZADO DE LA LISTA NUMERADA
+      // =========================================================================
+      function isFavorite(url) {
+        for (var i = 0; i < state.favorites.length; i++) {
+          if (state.favorites[i].url === url) return true;
+        }
+        return false;
+      }
+
+      function toggleFavorite(ch) {
+        if (!ch || !ch.url) return;
+        var idx = -1;
+        for (var i = 0; i < state.favorites.length; i++) {
+          if (state.favorites[i].url === ch.url) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx !== -1) {
+          state.favorites.splice(idx, 1);
+          showToast('Quitado de Favoritos: ' + ch.name);
+        } else {
+          state.favorites.push({
+            name: ch.name,
+            group: ch.group || 'Favorito',
+            url: ch.url,
+            priority: !!ch.priority
+          });
+          showToast('Agregado a Favoritos: ' + ch.name);
+        }
+        saveMemory();
+        updateFavCurrentBtn();
+        if (state.activeCountry === 'fav') {
+          state.channels = sortChannelsFixed(state.favorites);
+        }
+        renderChannels();
+      }
+
+      function updateFavCurrentBtn() {
+        if (state.currentChannel && isFavorite(state.currentChannel.url)) {
+          els.favCurrentBtn.textContent = '★ En Favoritos';
+          els.favCurrentBtn.style.borderColor = '#facc15';
+          els.favCurrentBtn.style.color = '#facc15';
+        } else {
+          els.favCurrentBtn.textContent = '★ Favorito';
+          els.favCurrentBtn.style.borderColor = '';
+          els.favCurrentBtn.style.color = '';
+        }
+      }
+
+      function getFilteredChannels() {
+        var q = (state.searchQuery || '').toLowerCase().trim();
+        var result = [];
+        for (var i = 0; i < state.channels.length; i++) {
+          var ch = state.channels[i];
+          var num = i + 1;
+          if (!q || ch.name.toLowerCase().indexOf(q) !== -1 || (ch.group && ch.group.toLowerCase().indexOf(q) !== -1) || padNum(num).indexOf(q) !== -1) {
+            result.push({ channel: ch, number: num });
+          }
+        }
+        return result;
+      }
+
+      function renderChannels() {
+        var prevFocusedUrl = null;
+        if (document.activeElement && document.activeElement.classList.contains('channel-item')) {
+          prevFocusedUrl = document.activeElement.getAttribute('data-url');
+        }
+
+        var filtered = getFilteredChannels();
+        els.channelCount.textContent = String(filtered.length);
+        els.channelList.innerHTML = '';
+
+        if (filtered.length === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'empty-list';
+          if (state.activeCountry === 'fav') {
+            empty.textContent = 'Aún no tienes canales favoritos. Toca ★ en cualquier canal para guardarlo aquí.';
+          } else if (els.bgScanBanner.classList.contains('active')) {
+            empty.textContent = 'Buscando canales rápidos (máx 720p)...';
+          } else {
+            empty.textContent = 'No se encontraron canales disponibles. Pulsa Actualizar para reintentar.';
+          }
+          els.channelList.appendChild(empty);
+          return;
+        }
+
+        for (var j = 0; j < filtered.length; j++) {
+          (function (entry) {
+            var ch = entry.channel;
+            var num = entry.number;
+            var isCurrent = state.currentChannel && state.currentChannel.url === ch.url;
+
+            var row = document.createElement('div');
+            row.className = 'channel-item tv-focusable' + (isCurrent ? ' active-channel' : '');
+            row.tabIndex = 0;
+            row.setAttribute('role', 'button');
+            row.setAttribute('data-url', ch.url);
+            row.setAttribute('data-num', String(num));
+
+            var left = document.createElement('div');
+            left.className = 'ch-left';
+
+            var numBadge = document.createElement('div');
+            numBadge.className = 'ch-num';
+            numBadge.textContent = padNum(num);
+
+            var info = document.createElement('div');
+            info.className = 'ch-info';
+
+            var title = document.createElement('div');
+            title.className = 'ch-name';
+            title.textContent = ch.name;
+
+            var meta = document.createElement('div');
+            meta.className = 'ch-meta';
+            meta.innerHTML = '<span>' + (ch.group || 'TV Abierta') + '</span>' +
+              (ch.priority ? '<span class="fixed-tag">' + (state.activeCountry === 'movies' ? 'Destacado' : 'Nacional') + '</span>' : '<span class="extra-tag">Señal OK</span>');
+
+            info.appendChild(title);
+            info.appendChild(meta);
+            left.appendChild(numBadge);
+            left.appendChild(info);
+
+            var star = document.createElement('button');
+            star.type = 'button';
+            star.className = 'fav-star-btn' + (isFavorite(ch.url) ? ' is-fav' : '');
+            star.textContent = isFavorite(ch.url) ? '★' : '☆';
+            star.title = 'Favorito';
+            star.tabIndex = -1;
+            star.addEventListener('click', function (ev) {
+              ev.stopPropagation();
+              toggleFavorite(ch);
+            });
+
+            row.appendChild(left);
+            row.appendChild(star);
+
+            row.addEventListener('click', function () {
+              // Doble OK en el mismo canal entra a Pantalla Completa solo si ya está reproduciendo; si falló, reintenta
+              if (state.currentChannel && state.currentChannel.url === ch.url && state.hasStartedPlayback && !state.isFullscreen) {
+                toggleFullscreen(true);
+              } else {
+                playChannel(ch, num);
+              }
+            });
+
+            row.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter' || ev.keyCode === 13) {
+                ev.preventDefault();
+                if (state.currentChannel && state.currentChannel.url === ch.url && state.hasStartedPlayback && !state.isFullscreen) {
+                  toggleFullscreen(true);
+                } else {
+                  playChannel(ch, num);
+                }
+              }
+            });
+
+            els.channelList.appendChild(row);
+          })(filtered[j]);
+        }
+
+        if (prevFocusedUrl) {
+          keepFocusOnChannelUrl(prevFocusedUrl);
+        }
+      }
+
+      function keepFocusOnChannelUrl(url) {
+        if (!url) return;
+        var items = els.channelList.querySelectorAll('.channel-item');
+        for (var i = 0; i < items.length; i++) {
+          if (items[i].getAttribute('data-url') === url) {
+            items[i].focus();
+            return;
+          }
+        }
+      }
+
+      function focusActiveOrFirstChannel() {
+        var active = els.channelList.querySelector('.channel-item.active-channel');
         if (active) {
-          els.playerBox.classList.add('is-fullscreen');
-          els.exitFsBtn.style.display = 'inline-block';
-          els.fullscreenBtn.textContent = '✕ Salir Pantalla Completa';
+          active.focus();
+          return;
+        }
+        var first = els.channelList.querySelector('.channel-item');
+        if (first) first.focus();
+      }
+
+      // =========================================================================
+      // 8. REPRODUCTOR HLS BLINDADO (MÁX 720P / 480P Y SIN SALTAR AL CANAL 01)
+      // =========================================================================
+      function destroyHls() {
+        clearTimeout(state.playTimeout);
+        if (state.hls) {
+          try { state.hls.destroy(); } catch (e) {}
+          state.hls = null;
+        }
+        try {
+          els.video.pause();
+          els.video.removeAttribute('src');
+          els.video.load();
+        } catch (e) {}
+      }
+
+      function applyQualityCapToHls() {
+        if (!state.hls || !state.hls.levels || state.hls.levels.length === 0) return;
+
+        var cap = state.maxQualityHeight;
+        var maxAllowedIdx = -1;
+        var lowestIdx = 0;
+        var lowestHeight = 99999;
+
+        for (var i = 0; i < state.hls.levels.length; i++) {
+          var h = state.hls.levels[i].height || 0;
+          if (h > 0 && h < lowestHeight) {
+            lowestHeight = h;
+            lowestIdx = i;
+          }
+          if (h > 0 && h <= cap) {
+            if (maxAllowedIdx === -1 || h > (state.hls.levels[maxAllowedIdx].height || 0)) {
+              maxAllowedIdx = i;
+            }
+          }
+        }
+
+        if (maxAllowedIdx === -1) {
+          maxAllowedIdx = lowestIdx;
+        }
+
+        state.hls.autoLevelCapping = maxAllowedIdx;
+        if (state.hls.currentLevel > maxAllowedIdx) {
+          state.hls.nextLevel = maxAllowedIdx;
+        }
+      }
+
+      function updateQualityCapUI() {
+        if (state.maxQualityHeight <= 480) {
+          els.qualityCapBtn.textContent = '⚡ Auto 480p';
+          els.qualityCapBtn.classList.add('active-mode');
+        } else if (state.maxQualityHeight >= 1080) {
+          els.qualityCapBtn.textContent = '⚡ Auto 1080p';
+          els.qualityCapBtn.classList.add('active-mode');
         } else {
-          els.playerBox.classList.remove('is-fullscreen');
-          els.exitFsBtn.style.display = 'none';
-          els.fullscreenBtn.textContent = '⛶ Pantalla Completa';
+          els.qualityCapBtn.textContent = '⚡ Auto 720p';
+          els.qualityCapBtn.classList.remove('active-mode');
+        }
+      }
+
+      function playChannel(ch, channelNumber) {
+        if (!ch || !ch.url) return;
+
+        // Pausar escáner en segundo plano para darle 100% de memoria y red al video en TV LG
+        stopBackgroundScan();
+        destroyHls();
+
+        state.currentChannel = ch;
+        state.currentChannelNumber = channelNumber || 1;
+        state.hasStartedPlayback = false;
+
+        var numLabel = padNum(state.currentChannelNumber);
+        els.hudChannelName.innerHTML = '<span class="hud-num-badge">' + numLabel + '</span> ' + ch.name;
+        els.npLogo.textContent = numLabel;
+        els.npTitle.textContent = numLabel + ' • ' + ch.name;
+        els.npSub.textContent = (ch.group || 'TV Abierta') + ' • Auto (320p → ' + state.maxQualityHeight + 'p)';
+        els.npBadge.textContent = 'Conectando...';
+        els.npBadge.classList.remove('is-live');
+        els.livePill.style.display = 'none';
+        els.playPauseBtn.textContent = '⏸ Pausa';
+
+        updateFavCurrentBtn();
+        renderChannels();
+        keepFocusOnChannelUrl(ch.url);
+
+        setOverlay(true, true, 'Sintonizando ' + numLabel + ' • ' + ch.name, 'Arrancando en calidad ligera (~320p) y ajustando hasta ' + state.maxQualityHeight + 'p...');
+        showControlsTemporarily();
+
+        function handleInitialFailure(reason) {
+          if (state.hasStartedPlayback) return;
+          destroyHls();
+          els.npBadge.textContent = 'Sin señal';
+          els.npBadge.classList.remove('is-live');
+          els.livePill.style.display = 'none';
+          setOverlay(true, false, 'Sin señal', numLabel + ' • ' + ch.name + ' (' + reason + '). Pulsa OK para reintentar o usa ↑ ↓ para seguir bajando.');
+          keepFocusOnChannelUrl(ch.url);
+        }
+
+        state.playTimeout = setTimeout(function () {
+          if (!state.hasStartedPlayback) {
+            handleInitialFailure('tiempo agotado');
+          }
+        }, 12000);
+
+        if (window.Hls && window.Hls.isSupported()) {
+          var hls = new window.Hls({
+            autoStartLoad: false,
+            startLevel: 0,
+            capLevelToPlayerSize: false,
+            enableWorker: true,
+            lowLatencyMode: false,
+            abrEwmaDefaultEstimate: 450000,
+            abrBandWidthFactor: 0.8,
+            abrBandWidthUpFactor: 0.6,
+            backBufferLength: 8,
+            maxBufferLength: 20,
+            maxMaxBufferLength: 35,
+            manifestLoadingTimeOut: 9000,
+            levelLoadingTimeOut: 9000,
+            fragLoadingTimeOut: 10000
+          });
+          state.hls = hls;
+
+          hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
+            applyQualityCapToHls();
+            // Arrancar SIEMPRE en la calidad más baja (~240p/320p/360p) y dejar que ABR suba según tu internet
+            if (hls.levels && hls.levels.length > 0) {
+              var lowestIdx = 0;
+              var minH = 99999;
+              for (var k = 0; k < hls.levels.length; k++) {
+                var lh = hls.levels[k].height || 0;
+                if (lh > 0 && lh < minH) {
+                  minH = lh;
+                  lowestIdx = k;
+                }
+              }
+              hls.startLevel = lowestIdx;
+              hls.currentLevel = -1; // Modo automático adaptativo (ABR)
+            }
+            hls.startLoad(-1);
+            var playPromise = els.video.play();
+            if (playPromise && typeof playPromise.catch === 'function') {
+              playPromise.catch(function () {});
+            }
+          });
+
+          hls.on(window.Hls.Events.LEVEL_SWITCHED, function (evt, data) {
+            if (!state.currentChannel || !hls.levels || !hls.levels[data.level]) return;
+            var h = hls.levels[data.level].height;
+            if (h && h > 0) {
+              els.npSub.textContent = (state.currentChannel.group || 'TV Abierta') + ' • ' + h + 'p (Auto hasta ' + state.maxQualityHeight + 'p)';
+            }
+          });
+
+          hls.on(window.Hls.Events.LEVEL_SWITCHED, function (evt, data) {
+            if (!state.currentChannel || !hls.levels || !hls.levels[data.level]) return;
+            var h = hls.levels[data.level].height;
+            if (h && h > 0) {
+              els.npSub.textContent = (state.currentChannel.group || 'TV Abierta') + ' • ' + h + 'p (Tope ' + state.maxQualityHeight + 'p)';
+            }
+          });
+
+          hls.on(window.Hls.Events.ERROR, function (evt, data) {
+            if (!data || !data.fatal) return;
+
+            if (!state.hasStartedPlayback) {
+              handleInitialFailure('sin respuesta');
+              return;
+            }
+
+            // Si ya estaba reproduciendo, auto-recuperar en silencio sin matar el canal
+            if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR) {
+              try { hls.startLoad(); } catch (e) {}
+            } else if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR) {
+              try { hls.recoverMediaError(); } catch (e) {}
+            } else {
+              els.npBadge.textContent = 'Sin señal';
+              els.npBadge.classList.remove('is-live');
+              els.livePill.style.display = 'none';
+              setOverlay(true, false, 'Sin señal', numLabel + ' • ' + ch.name + ' se interrumpió. Pulsa OK para reintentar.');
+            }
+          });
+
+          hls.loadSource(ch.url);
+          hls.attachMedia(els.video);
+        } else if (els.video.canPlayType('application/vnd.apple.mpegurl')) {
+          els.video.src = ch.url;
+          var nativePlay = els.video.play();
+          if (nativePlay && typeof nativePlay.catch === 'function') {
+            nativePlay.catch(function () {});
+          }
+        } else {
+          handleInitialFailure('navegador no compatible');
+        }
+      }
+
+      els.video.addEventListener('playing', function () {
+        clearTimeout(state.playTimeout);
+        state.hasStartedPlayback = true;
+        setOverlay(false);
+        els.npBadge.textContent = 'EN VIVO';
+        els.npBadge.classList.add('is-live');
+        els.livePill.style.display = 'inline-flex';
+        els.playPauseBtn.textContent = '⏸ Pausa';
+        if (els.video.videoHeight > 0 && state.currentChannel) {
+          els.npSub.textContent = (state.currentChannel.group || 'TV Abierta') + ' • ' + els.video.videoHeight + 'p (Tope ' + state.maxQualityHeight + 'p)';
+        }
+        showControlsTemporarily();
+      });
+
+      els.video.addEventListener('error', function () {
+        if (!state.hasStartedPlayback && state.currentChannel) {
+          clearTimeout(state.playTimeout);
+          var failedName = state.currentChannel.name;
+          var failedUrl = state.currentChannel.url;
+          var numLabel = padNum(state.currentChannelNumber || 1);
+          destroyHls();
+          els.npBadge.textContent = 'Sin señal';
+          els.npBadge.classList.remove('is-live');
+          els.livePill.style.display = 'none';
+          setOverlay(true, false, 'Sin señal', numLabel + ' • ' + failedName + ' no respondió. Pulsa OK para reintentar o usa ↑ ↓ para seguir bajando.');
+          keepFocusOnChannelUrl(failedUrl);
+        }
+      });
+
+      // =========================================================================
+      // 9. CONTROLES DE VIDEO, PANTALLA COMPLETA Y ZAPPING
+      // =========================================================================
+      function togglePlayPause() {
+        if (!state.currentChannel) return;
+        if (els.video.paused) {
+          var p = els.video.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+          els.playPauseBtn.textContent = '⏸ Pausa';
+        } else {
+          els.video.pause();
+          els.playPauseBtn.textContent = '▶ Reanudar';
         }
         showControlsTemporarily();
       }
 
-      function enterFullscreen() {
-        var target = els.playerBox;
-        var req = target.requestFullscreen || target.webkitRequestFullscreen || target.mozRequestFullScreen || target.msRequestFullscreen;
-        if (req) {
-          try {
-            var p = req.call(target);
-            if (p && p.catch) {
-              p.catch(function () { updateFullscreenUI(true); });
+      function stepChannel(delta) {
+        var list = getFilteredChannels();
+        if (list.length === 0) return;
+
+        var curIdx = -1;
+        if (state.currentChannel) {
+          for (var i = 0; i < list.length; i++) {
+            if (list[i].channel.url === state.currentChannel.url) {
+              curIdx = i;
+              break;
             }
-          } catch (e) {
-            updateFullscreenUI(true);
           }
-        } else if (els.video.webkitEnterFullscreen) {
-          try { els.video.webkitEnterFullscreen(); } catch (e) { updateFullscreenUI(true); }
+        }
+
+        var nextIdx;
+        if (curIdx === -1) {
+          nextIdx = 0;
         } else {
-          updateFullscreenUI(true);
+          nextIdx = (curIdx + delta + list.length) % list.length;
         }
 
-        try {
-          if (window.screen && window.screen.orientation && window.screen.orientation.lock) {
-            window.screen.orientation.lock('landscape').catch(function () {});
+        playChannel(list[nextIdx].channel, list[nextIdx].number);
+      }
+
+      function jumpToChannelNumber(num) {
+        if (num < 1 || num > state.channels.length) {
+          showToast('No existe el canal ' + padNum(num) + ' en esta lista');
+          return;
+        }
+        playChannel(state.channels[num - 1], num);
+      }
+
+      function handleDigitPress(digitChar) {
+        state.osdBuffer += digitChar;
+        if (state.osdBuffer.length > 3) {
+          state.osdBuffer = digitChar;
+        }
+        els.osdNumber.textContent = state.osdBuffer;
+        els.osdNumber.classList.add('show');
+
+        clearTimeout(state.osdTimer);
+        state.osdTimer = setTimeout(function () {
+          var targetNum = parseInt(state.osdBuffer, 10);
+          state.osdBuffer = '';
+          els.osdNumber.classList.remove('show');
+          if (!isNaN(targetNum) && targetNum > 0) {
+            jumpToChannelNumber(targetNum);
           }
-        } catch (e) {}
-
-        updateFullscreenUI(true);
+        }, 1100);
       }
 
-      function exitFullscreen() {
-        var exitFn = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
-        if (exitFn && (document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement)) {
-          try { exitFn.call(document); } catch (e) {}
-        }
-        try {
-          if (window.screen && window.screen.orientation && window.screen.orientation.unlock) {
-            window.screen.orientation.unlock();
-          }
-        } catch (e) {}
-        updateFullscreenUI(false);
-      }
-
-      function toggleFullscreen() {
-        if (state.isFullscreen) {
-          exitFullscreen();
-        } else {
-          enterFullscreen();
-        }
-      }
-
-      function onNativeFsChange() {
-        var isNative = !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement);
-        if (!isNative && state.isFullscreen) {
-          updateFullscreenUI(false);
-        }
-      }
-      document.addEventListener('fullscreenchange', onNativeFsChange);
-      document.addEventListener('webkitfullscreenchange', onNativeFsChange);
-
-      els.fullscreenBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        toggleFullscreen();
-      });
-      els.expandBtn.addEventListener('click', function () {
-        toggleFullscreen();
-      });
-      els.exitFsBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        exitFullscreen();
-      });
-
-      // Mantener señal activa al girar el celular (vertical <-> horizontal)
-      function keepStreamAliveOnRotate() {
-        if (!state.currentChannel || state.userPaused) return;
-        setTimeout(function () {
-          try {
-            if (state.hlsInstance) {
-              state.hlsInstance.startLoad();
-            }
-            if (els.video.paused && !state.userPaused) {
-              var p = els.video.play();
-              if (p && p.catch) p.catch(function () {});
-            }
-          } catch (e) {}
-        }, 250);
-      }
-
-      window.addEventListener('orientationchange', keepStreamAliveOnRotate);
-      window.addEventListener('resize', keepStreamAliveOnRotate);
-      document.addEventListener('visibilitychange', function () {
-        if (!document.hidden) keepStreamAliveOnRotate();
-      });
-
-      // =========================================================================
-      // 8. MODOS DE AJUSTE DE IMAGEN
-      // =========================================================================
-      function setVideoFit(mode) {
+      function setFitMode(mode) {
+        state.fitMode = mode;
         els.video.classList.remove('fit-cover', 'fit-fill');
         els.fitContainBtn.classList.remove('active-mode');
         els.fitCoverBtn.classList.remove('active-mode');
@@ -1582,839 +2219,88 @@
         showControlsTemporarily();
       }
 
-      els.fitContainBtn.addEventListener('click', function (e) { e.stopPropagation(); setVideoFit('contain'); });
-      els.fitCoverBtn.addEventListener('click', function (e) { e.stopPropagation(); setVideoFit('cover'); });
-      els.fitFillBtn.addEventListener('click', function (e) { e.stopPropagation(); setVideoFit('fill'); });
+      function toggleFullscreen(forceState) {
+        var next = (typeof forceState === 'boolean') ? forceState : !state.isFullscreen;
+        state.isFullscreen = next;
 
-      // =========================================================================
-      // 9. PARSER M3U AMPLIADO + ESCANER RAPIDO EN 2 FASES (MAS CANALES OK)
-      // =========================================================================
-      function parseM3U(text, defaultGroup) {
-        var lines = text.split(/\r?\n/);
-        var list = [];
-        var current = null;
-
-        for (var i = 0; i < lines.length; i++) {
-          var line = lines[i].trim();
-          if (!line) continue;
-
-          if (line.indexOf('#EXTINF:') === 0) {
-            var logoMatch = line.match(/tvg-logo="([^"]*)"/i);
-            var groupMatch = line.match(/group-title="([^"]*)"/i);
-            var commaIdx = line.lastIndexOf(',');
-            var rawName = commaIdx !== -1 ? line.substring(commaIdx + 1).trim() : 'Canal TV';
-            var hasGeoFlag = /geo-blocked/i.test(rawName);
-            rawName = rawName.replace(/\[Geo-blocked\]/gi, '').replace(/\[Not 24\/7\]/gi, '').trim();
-
-            current = {
-              name: rawName || 'Canal TV',
-              logo: logoMatch ? logoMatch[1] : '',
-              group: (groupMatch && groupMatch[1]) ? groupMatch[1] : defaultGroup,
-              geoFlag: hasGeoFlag
-            };
-          } else if (line.indexOf('http://') === 0 || line.indexOf('https://') === 0) {
-            if (current) {
-              var isHttpsPage = (window.location.protocol === 'https:');
-              var isBlockedStream = BLOCKED_REGEX.test(current.name);
-              // Aceptamos cualquier URL HTTP/HTTPS válida (el escáner comprueba que sea #EXTM3U real)
-              if (!isBlockedStream && !current.geoFlag && (!isHttpsPage || line.indexOf('https://') === 0)) {
-                list.push({
-                  name: current.name,
-                  logo: current.logo,
-                  group: current.group,
-                  url: line
-                });
-              }
-              current = null;
-            }
+        if (next) {
+          els.playerBox.classList.add('is-fullscreen');
+          els.exitFsBtn.style.display = 'inline-flex';
+          els.fullscreenBtn.textContent = '✕ Salir Pantalla Completa';
+          if (els.playerBox.requestFullscreen) {
+            try { els.playerBox.requestFullscreen().catch(function () {}); } catch (e) {}
           }
-        }
-        return list;
-      }
-
-      function fetchTextXHR(url, timeoutMs, onSuccess, onError) {
-        var done = false;
-        var xhr = null;
-        var timer = setTimeout(function () {
-          if (done) return;
-          done = true;
-          try { if (xhr) xhr.abort(); } catch (e) {}
-          onError();
-        }, (timeoutMs || 7000) + 300);
-
-        try {
-          xhr = new XMLHttpRequest();
-          xhr.open('GET', url, true);
-          xhr.timeout = timeoutMs || 7000;
-          xhr.onreadystatechange = function () {
-            if (xhr.readyState === 4 && !done) {
-              done = true;
-              clearTimeout(timer);
-              if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) {
-                onSuccess(xhr.responseText);
-              } else {
-                onError();
-              }
-            }
-          };
-          xhr.onerror = function () {
-            if (!done) { done = true; clearTimeout(timer); onError(); }
-          };
-          xhr.ontimeout = function () {
-            if (!done) { done = true; clearTimeout(timer); onError(); }
-          };
-          xhr.send();
-        } catch (e) {
-          if (!done) { done = true; clearTimeout(timer); onError(); }
-        }
-      }
-
-      // Prueba real y veloz de cada señal HLS:
-      // Debe responder HTTP 200 en menos de 2.8s, permitir CORS y devolver #EXTM3U válido con flujo activo.
-      function probeStreamQuality(url, timeoutMs, callback) {
-        var done = false;
-        var startTime = Date.now();
-        var xhr = null;
-
-        function finish(isGood, latency) {
-          if (done) return;
-          done = true;
-          clearTimeout(safetyTimer);
-          try { if (xhr) xhr.abort(); } catch (e) {}
-          callback(isGood, latency);
-        }
-
-        var safetyTimer = setTimeout(function () {
-          finish(false, timeoutMs);
-        }, timeoutMs + 250);
-
-        try {
-          xhr = new XMLHttpRequest();
-          xhr.open('GET', url, true);
-          xhr.timeout = timeoutMs;
-          xhr.onreadystatechange = function () {
-            if (xhr.readyState === 4) {
-              var elapsed = Date.now() - startTime;
-              if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) {
-                var body = xhr.responseText;
-                var hasHeader = body.indexOf('#EXTM3U') !== -1;
-                var hasStreams = (body.indexOf('#EXTINF') !== -1 || body.indexOf('#EXT-X-STREAM-INF') !== -1);
-                var isNotEnded = (body.indexOf('#EXT-X-ENDLIST') === -1 || body.indexOf('#EXT-X-STREAM-INF') !== -1);
-                finish(hasHeader && hasStreams && isNotEnded, elapsed);
-              } else {
-                finish(false, elapsed);
-              }
-            }
-          };
-          xhr.onerror = function () { finish(false, timeoutMs); };
-          xhr.ontimeout = function () { finish(false, timeoutMs); };
-          xhr.send();
-        } catch (e) {
-          finish(false, timeoutMs);
-        }
-      }
-
-      // Escáner en 2 fases:
-      // Fase 1: Escanea rápido los primeros 70 canales (en máx 5.5s) y muestra la lista al instante.
-      // Fase 2: Sigue escaneando hasta 250 canales en segundo plano y los añade al final sin reiniciar nada.
-      function scanAndFilterGoodChannels(candidates, countryId, countryName, myScanToken, onInitialDone) {
-        var seen = {};
-        var allQueue = [];
-        for (var i = 0; i < candidates.length; i++) {
-          var c = candidates[i];
-          if (!c || !c.url || seen[c.url] || state.deadUrls[c.url]) continue;
-          seen[c.url] = true;
-          allQueue.push(c);
-          if (allQueue.length >= 250) break;
-        }
-
-        if (allQueue.length === 0) {
-          els.bgScanBanner.classList.remove('active');
-          onInitialDone([]);
-          return;
-        }
-
-        var firstBatchSize = Math.min(70, allQueue.length);
-        var firstBatch = allQueue.slice(0, firstBatchSize);
-        var remainingBatch = allQueue.slice(firstBatchSize);
-
-        var total = firstBatch.length;
-        var checked = 0;
-        var nextIdx = 0;
-        var activeWorkers = 0;
-        var maxWorkers = 18;
-        var goodList = [];
-        var finished = false;
-
-        els.bgScanBanner.classList.remove('active');
-        els.channelList.innerHTML =
-          '<div class="scan-box">' +
-            '<div class="scan-spinner"></div>' +
-            '<div class="scan-title">Buscando muy buena señal en ' + countryName + '...</div>' +
-            '<div id="scanSubText" class="scan-sub">Analizando 0 de ' + total + ' • 0 activos</div>' +
-            '<div class="scan-bar-track"><div id="scanBarFill" class="scan-bar-fill"></div></div>' +
-            '<div class="scan-sub" style="margin-bottom:0;">Los canales sin señal se eliminan automáticamente</div>' +
-          '</div>';
-        els.channelCount.textContent = '...';
-
-        function updateScanProgress() {
-          var subEl = document.getElementById('scanSubText');
-          var fillEl = document.getElementById('scanBarFill');
-          var pct = Math.min(100, Math.round((checked / total) * 100));
-          if (subEl) {
-            subEl.textContent = 'Analizando ' + checked + ' de ' + total + ' • ' + goodList.length + ' con buena señal';
-          }
-          if (fillEl) {
-            fillEl.style.width = Math.max(8, pct) + '%';
-          }
-        }
-
-        function completeFirstPhase() {
-          if (finished) return;
-          finished = true;
-          clearTimeout(globalCapTimer);
-          if (myScanToken !== state.scanToken) return;
-
-          goodList.sort(function (a, b) {
-            return (a._latency || 2000) - (b._latency || 2000);
-          });
-          saveMemory();
-          onInitialDone(goodList);
-
-          // Iniciar Fase 2 en segundo plano para añadir muchos más canales sin molestar al usuario
-          if (remainingBatch.length > 0 && myScanToken === state.scanToken) {
-            scanRemainingInBackground(remainingBatch, countryId, myScanToken);
-          }
-        }
-
-        var globalCapTimer = setTimeout(function () {
-          completeFirstPhase();
-        }, 5800);
-
-        function launchNext() {
-          if (finished || myScanToken !== state.scanToken) return;
-          while (activeWorkers < maxWorkers && nextIdx < total) {
-            (function (ch) {
-              activeWorkers += 1;
-              probeStreamQuality(ch.url, 2800, function (isGood, latency) {
-                activeWorkers -= 1;
-                if (finished || myScanToken !== state.scanToken) return;
-
-                checked += 1;
-                if (isGood) {
-                  ch._latency = latency;
-                  state.verifiedUrls[ch.url] = true;
-                  goodList.push(ch);
-                } else {
-                  state.deadUrls[ch.url] = true;
-                }
-
-                updateScanProgress();
-
-                if (checked >= total) {
-                  completeFirstPhase();
-                } else {
-                  launchNext();
-                }
-              });
-            })(firstBatch[nextIdx]);
-            nextIdx += 1;
-          }
-        }
-
-        launchNext();
-      }
-
-      // Fase 2 en segundo plano: agrega canales verificados nuevos al final sin reiniciar el scroll ni la reproducción
-      function scanRemainingInBackground(extraQueue, countryId, myScanToken) {
-        var total = extraQueue.length;
-        var checked = 0;
-        var nextIdx = 0;
-        var activeWorkers = 0;
-        var maxWorkers = 12;
-        var addedCount = 0;
-
-        els.bgScanBanner.classList.add('active');
-        els.bgScanText.textContent = 'Buscando más canales con buena señal (0/' + total + ')...';
-
-        function finishBg() {
-          if (myScanToken !== state.scanToken) return;
-          els.bgScanBanner.classList.remove('active');
-          saveMemory();
-          if (addedCount > 0) {
-            showToast('+' + addedCount + ' canales extra con buena señal agregados');
-          }
-        }
-
-        function launchBgNext() {
-          if (myScanToken !== state.scanToken) {
-            els.bgScanBanner.classList.remove('active');
-            return;
-          }
-          while (activeWorkers < maxWorkers && nextIdx < total) {
-            (function (ch) {
-              activeWorkers += 1;
-              probeStreamQuality(ch.url, 2800, function (isGood, latency) {
-                activeWorkers -= 1;
-                if (myScanToken !== state.scanToken) return;
-
-                checked += 1;
-                if (isGood) {
-                  ch._latency = latency;
-                  state.verifiedUrls[ch.url] = true;
-                  addedCount += 1;
-                  appendSingleVerifiedChannel(ch, countryId);
-                } else {
-                  state.deadUrls[ch.url] = true;
-                }
-
-                els.bgScanText.textContent = 'Buscando más canales (' + checked + '/' + total + ') • +' + addedCount + ' OK';
-
-                if (checked >= total) {
-                  finishBg();
-                } else {
-                  launchBgNext();
-                }
-              });
-            })(extraQueue[nextIdx]);
-            nextIdx += 1;
-          }
-        }
-
-        launchBgNext();
-      }
-
-      // =========================================================================
-      // 10. RENDERIZADO DE PAISES Y LISTA (SOLO CANALES CON BUENA SEÑAL)
-      // =========================================================================
-      function renderCountryTabs() {
-        els.countryTabs.innerHTML = '';
-        for (var i = 0; i < COUNTRIES.length; i++) {
-          (function (c) {
-            var btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'country-tab' + (state.activeCountry === c.id ? ' active' : '');
-            btn.innerHTML = '<span class="country-code">' + c.code + '</span>' + c.name;
-            btn.addEventListener('click', function () {
-              selectCountry(c.id, false);
-            });
-            els.countryTabs.appendChild(btn);
-          })(COUNTRIES[i]);
-        }
-      }
-
-      function isFavorite(url) {
-        for (var i = 0; i < state.favorites.length; i++) {
-          if (state.favorites[i].url === url) return true;
-        }
-        return false;
-      }
-
-      function toggleFavorite(ch) {
-        if (!ch || !ch.url) return;
-        var idx = -1;
-        for (var i = 0; i < state.favorites.length; i++) {
-          if (state.favorites[i].url === ch.url) {
-            idx = i;
-            break;
-          }
-        }
-        if (idx >= 0) {
-          state.favorites.splice(idx, 1);
-          showToast('Quitado de Favoritos');
         } else {
-          state.favorites.push({
-            name: ch.name,
-            url: ch.url,
-            logo: ch.logo || '',
-            group: ch.group || 'Favoritos'
-          });
-          showToast('Guardado en Favoritos');
-        }
-        saveMemory();
-        updateNowPlayingFavBtn();
-        if (state.activeCountry === 'fav') {
-          state.channels = state.favorites.slice();
-          applySearchAndRender();
-        } else {
-          refreshStarIconsOnly();
-        }
-      }
-
-      function updateNowPlayingFavBtn() {
-        if (state.currentChannel && isFavorite(state.currentChannel.url)) {
-          els.favCurrentBtn.textContent = '★ En Favoritos';
-          els.favCurrentBtn.classList.add('btn-ok-active');
-        } else {
-          els.favCurrentBtn.textContent = '★ Favorito';
-          els.favCurrentBtn.classList.remove('btn-ok-active');
-        }
-      }
-
-      function refreshStarIconsOnly() {
-        var btns = els.channelList.querySelectorAll('.fav-star-btn');
-        for (var i = 0; i < btns.length; i++) {
-          var url = btns[i].getAttribute('data-url');
-          if (isFavorite(url)) {
-            btns[i].classList.add('is-fav');
-            btns[i].textContent = '★';
-          } else {
-            btns[i].classList.remove('is-fav');
-            btns[i].textContent = '☆';
+          els.playerBox.classList.remove('is-fullscreen');
+          els.exitFsBtn.style.display = 'none';
+          els.fullscreenBtn.textContent = '⛶ Pantalla Completa';
+          if (document.fullscreenElement && document.exitFullscreen) {
+            try { document.exitFullscreen().catch(function () {}); } catch (e) {}
           }
+          focusActiveOrFirstChannel();
         }
-      }
-
-      function updateActiveHighlightOnly() {
-        var items = els.channelList.querySelectorAll('.channel-item');
-        var curUrl = state.currentChannel ? state.currentChannel.url : '';
-        for (var i = 0; i < items.length; i++) {
-          var itemUrl = items[i].getAttribute('data-url');
-          if (itemUrl === curUrl) {
-            items[i].classList.add('active-channel');
-          } else {
-            items[i].classList.remove('active-channel');
-          }
-        }
-      }
-
-      function getInitials(name) {
-        var clean = (name || 'TV').replace(/[^a-zA-Z0-9\s]/g, '').trim();
-        var parts = clean.split(/\s+/);
-        if (parts.length >= 2) return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase();
-        return clean.substring(0, 2).toUpperCase() || 'TV';
-      }
-
-      function createChannelRowElement(ch, idx) {
-        var row = document.createElement('div');
-        row.className = 'channel-item' + (state.currentChannel && state.currentChannel.url === ch.url ? ' active-channel' : '');
-        row.setAttribute('tabindex', '0');
-        row.setAttribute('role', 'button');
-        row.setAttribute('data-url', ch.url);
-
-        var left = document.createElement('div');
-        left.className = 'ch-left';
-
-        var logoBox = document.createElement('div');
-        logoBox.className = 'ch-logo';
-        if (ch.logo) {
-          var img = document.createElement('img');
-          img.src = ch.logo;
-          img.alt = ch.name;
-          img.onerror = function () {
-            logoBox.innerHTML = getInitials(ch.name);
-          };
-          logoBox.appendChild(img);
-        } else {
-          logoBox.textContent = getInitials(ch.name);
-        }
-
-        var info = document.createElement('div');
-        info.className = 'ch-info';
-
-        var title = document.createElement('div');
-        title.className = 'ch-name';
-        title.textContent = '#' + (idx + 1) + ' ' + ch.name;
-
-        var meta = document.createElement('div');
-        meta.className = 'ch-meta';
-        meta.innerHTML = '<span>' + (ch.group || 'Señal Abierta') + '</span><span class="ok-tag">Señal OK</span>';
-
-        info.appendChild(title);
-        info.appendChild(meta);
-        left.appendChild(logoBox);
-        left.appendChild(info);
-
-        var starBtn = document.createElement('button');
-        starBtn.type = 'button';
-        starBtn.className = 'fav-star-btn' + (isFavorite(ch.url) ? ' is-fav' : '');
-        starBtn.setAttribute('data-url', ch.url);
-        starBtn.textContent = isFavorite(ch.url) ? '★' : '☆';
-        starBtn.title = 'Agregar o quitar de Favoritos';
-        starBtn.addEventListener('click', function (ev) {
-          ev.stopPropagation();
-          toggleFavorite(ch);
-        });
-
-        row.appendChild(left);
-        row.appendChild(starBtn);
-
-        row.addEventListener('click', function () {
-          playChannel(ch);
-        });
-        row.addEventListener('keydown', function (ev) {
-          if (ev.keyCode === 13 || ev.keyCode === 32) {
-            ev.preventDefault();
-            playChannel(ch);
-          }
-        });
-
-        return row;
-      }
-
-      // Añade un canal verificado en segundo plano al final de la lista SIN reiniciar el scroll
-      function appendSingleVerifiedChannel(ch, countryId) {
-        if (!ch || !ch.url) return;
-        for (var i = 0; i < state.channels.length; i++) {
-          if (state.channels[i].url === ch.url) return;
-        }
-        state.channels.push(ch);
-        if (countryId && state.verifiedCache[countryId]) {
-          state.verifiedCache[countryId].push(ch);
-        }
-
-        // Si el usuario está en otro país, no tocamos el DOM actual
-        if (countryId && state.activeCountry !== countryId) return;
-
-        var q = state.searchQuery.toLowerCase().trim();
-        if (q && ch.name.toLowerCase().indexOf(q) === -1 && (ch.group || '').toLowerCase().indexOf(q) === -1) {
-          return;
-        }
-
-        // Si la lista mostraba mensaje vacío, lo limpiamos antes de añadir el primero
-        var emptyEl = els.channelList.querySelector('.empty-list');
-        if (emptyEl) els.channelList.innerHTML = '';
-
-        var newIdx = state.filteredChannels.length;
-        state.filteredChannels.push(ch);
-        els.channelCount.textContent = String(state.filteredChannels.length);
-        els.channelList.appendChild(createChannelRowElement(ch, newIdx));
-      }
-
-      function applySearchAndRender() {
-        var q = state.searchQuery.toLowerCase().trim();
-        var out = [];
-        for (var i = 0; i < state.channels.length; i++) {
-          var ch = state.channels[i];
-          if (state.deadUrls[ch.url]) continue;
-          if (q && ch.name.toLowerCase().indexOf(q) === -1 && (ch.group || '').toLowerCase().indexOf(q) === -1) {
-            continue;
-          }
-          out.push(ch);
-        }
-
-        state.filteredChannels = out;
-        els.channelCount.textContent = String(out.length);
-        els.channelList.innerHTML = '';
-
-        if (out.length === 0) {
-          els.channelList.innerHTML = '<div class="empty-list">No hay canales activos que coincidan. Pulsa "↻ Re-escanear" para comprobar señales nuevamente.</div>';
-          return;
-        }
-
-        var frag = document.createDocumentFragment();
-        for (var j = 0; j < out.length; j++) {
-          frag.appendChild(createChannelRowElement(out[j], j));
-        }
-
-        els.channelList.appendChild(frag);
-      }
-
-      function selectCountry(countryId, forceRescan) {
-        state.scanToken += 1;
-        var myScanToken = state.scanToken;
-        els.bgScanBanner.classList.remove('active');
-
-        state.activeCountry = countryId;
-        safeSetStorage('sudamerica_tv_country', countryId);
-        renderCountryTabs();
-
-        var countryObj = null;
-        for (var i = 0; i < COUNTRIES.length; i++) {
-          if (COUNTRIES[i].id === countryId) {
-            countryObj = COUNTRIES[i];
-            break;
-          }
-        }
-        if (!countryObj) countryObj = COUNTRIES[1];
-        els.sidebarTitle.textContent = countryObj.name;
-
-        if (countryId === 'fav') {
-          state.channels = state.favorites.slice();
-          applySearchAndRender();
-          return;
-        }
-
-        // Si ya fue escaneado en esta sesión y no se pidió re-escanear, mostrar al instante
-        if (!forceRescan && state.verifiedCache[countryId]) {
-          state.channels = state.verifiedCache[countryId].slice();
-          applySearchAndRender();
-          return;
-        }
-
-        // Si el usuario pidió Re-escanear, limpiamos memoria de caídos para volver a probar
-        if (forceRescan) {
-          state.deadUrls = {};
-          saveMemory();
-        }
-
-        els.channelList.innerHTML =
-          '<div class="scan-box">' +
-            '<div class="scan-spinner"></div>' +
-            '<div class="scan-title">Descargando lista de ' + countryObj.name + '...</div>' +
-            '<div class="scan-sub">Luego se filtrarán solo los canales con muy buena señal</div>' +
-          '</div>';
-        els.channelCount.textContent = '...';
-
-        var baseList = STABLE_GLOBAL_CHANNELS.slice();
-
-        fetchTextXHR(countryObj.m3u, 7000, function (m3uText) {
-          if (myScanToken !== state.scanToken) return;
-          var parsed = parseM3U(m3uText, countryObj.name);
-          var combined = baseList.concat(parsed);
-          scanAndFilterGoodChannels(combined, countryId, countryObj.name, myScanToken, function (goodChannels) {
-            if (myScanToken !== state.scanToken) return;
-            state.verifiedCache[countryId] = goodChannels.slice();
-            state.channels = goodChannels;
-            applySearchAndRender();
-            showToast(goodChannels.length + ' canales con buena señal en ' + countryObj.name);
-          });
-        }, function () {
-          if (myScanToken !== state.scanToken) return;
-          scanAndFilterGoodChannels(baseList, countryId, countryObj.name, myScanToken, function (goodChannels) {
-            if (myScanToken !== state.scanToken) return;
-            state.verifiedCache[countryId] = goodChannels.slice();
-            state.channels = goodChannels;
-            applySearchAndRender();
-          });
-        });
-      }
-
-      // =========================================================================
-      // 11. REPRODUCTOR HLS ESTABLE (SIN AUTO-SALTOS Y CON DESCARTE DE INESTABLES)
-      // =========================================================================
-      function destroyPlayer() {
-        if (state.loadTimer) {
-          clearTimeout(state.loadTimer);
-          state.loadTimer = null;
-        }
-        if (state.hlsInstance) {
-          try {
-            state.hlsInstance.destroy();
-          } catch (e) {}
-          state.hlsInstance = null;
-        }
-        try {
-          els.video.pause();
-          els.video.removeAttribute('src');
-          els.video.load();
-        } catch (e) {}
-      }
-
-      // Si un canal falla al reproducir video real o se corta, se elimina y SE DETIENE (nunca salta a otro)
-      function discardDeadChannel(ch, reason) {
-        if (!ch || !ch.url) return;
-        destroyPlayer();
-
-        state.deadUrls[ch.url] = true;
-        delete state.verifiedUrls[ch.url];
-        saveMemory();
-
-        if (state.verifiedCache[state.activeCountry]) {
-          var cleanCache = [];
-          var arr = state.verifiedCache[state.activeCountry];
-          for (var k = 0; k < arr.length; k++) {
-            if (arr[k].url !== ch.url) cleanCache.push(arr[k]);
-          }
-          state.verifiedCache[state.activeCountry] = cleanCache;
-        }
-
-        var node = els.channelList.querySelector('.channel-item[data-url="' + ch.url.replace(/"/g, '\\"') + '"]');
-        if (node && node.parentNode) {
-          node.parentNode.removeChild(node);
-        }
-
-        var nextFiltered = [];
-        for (var i = 0; i < state.filteredChannels.length; i++) {
-          if (state.filteredChannels[i].url !== ch.url) nextFiltered.push(state.filteredChannels[i]);
-        }
-        state.filteredChannels = nextFiltered;
-        els.channelCount.textContent = String(state.filteredChannels.length);
-
-        state.currentChannel = null;
-        els.livePill.style.display = 'none';
-        els.npBadge.textContent = 'Sin señal';
-        els.npBadge.classList.remove('is-live');
-        els.npTitle.textContent = 'Canal descartado: ' + ch.name;
-        els.npSub.textContent = 'Elige otro canal de la lista';
-        setOverlay(true, false, 'Canal inestable eliminado', ch.name + ' (' + reason + '). Elige otro canal de la lista.');
-        showToast('Canal inestable descartado: ' + ch.name);
         showControlsTemporarily();
       }
 
-      function playChannel(ch) {
-        if (!ch || !ch.url) return;
-
-        state.playToken += 1;
-        var myToken = state.playToken;
-        state.currentChannel = ch;
-        state.userPaused = false;
-        state.stallCount = 0;
-
-        destroyPlayer();
-
-        els.hudChannelName.textContent = ch.name;
-        els.npTitle.textContent = ch.name;
-        els.npSub.textContent = (ch.group || 'Señal Abierta') + ' • Señal en Vivo';
-        els.npBadge.textContent = 'Conectando...';
-        els.npBadge.classList.remove('is-live');
-        els.livePill.style.display = 'none';
-        els.playPauseBtn.textContent = '⏸';
-
-        if (ch.logo) {
-          els.npLogo.innerHTML = '';
-          var logoImg = document.createElement('img');
-          logoImg.src = ch.logo;
-          logoImg.alt = ch.name;
-          logoImg.onerror = function () { els.npLogo.textContent = getInitials(ch.name); };
-          els.npLogo.appendChild(logoImg);
-        } else {
-          els.npLogo.textContent = getInitials(ch.name);
+      document.addEventListener('fullscreenchange', function () {
+        if (!document.fullscreenElement && state.isFullscreen) {
+          state.isFullscreen = false;
+          els.playerBox.classList.remove('is-fullscreen');
+          els.exitFsBtn.style.display = 'none';
+          els.fullscreenBtn.textContent = '⛶ Pantalla Completa';
         }
-
-        updateNowPlayingFavBtn();
-        updateActiveHighlightOnly();
-        setOverlay(true, true, 'Sintonizando ' + ch.name + '...', 'Cargando transmisión en vivo');
-        showControlsTemporarily();
-
-        // Volumen activo al 100%
-        if (els.video.volume === 0) els.video.volume = 1.0;
-        els.video.muted = false;
-        updateVolumeUI();
-
-        // Si en 5 segundos no entrega video real, descartar
-        state.loadTimer = setTimeout(function () {
-          if (myToken !== state.playToken) return;
-          if (els.video.readyState < 2) {
-            discardDeadChannel(ch, 'video sin respuesta');
-          }
-        }, 5000);
-
-        function onVideoStarted() {
-          if (myToken !== state.playToken) return;
-          if (state.loadTimer) {
-            clearTimeout(state.loadTimer);
-            state.loadTimer = null;
-          }
-          setOverlay(false);
-          els.livePill.style.display = 'inline-flex';
-          els.npBadge.textContent = '● EN VIVO';
-          els.npBadge.classList.add('is-live');
-          showControlsTemporarily();
-        }
-
-        els.video.onplaying = onVideoStarted;
-        els.video.onloadeddata = function () {
-          if (myToken !== state.playToken) return;
-          var playPromise = els.video.play();
-          if (playPromise && playPromise.catch) {
-            playPromise.catch(function () {
-              els.video.muted = true;
-              updateVolumeUI();
-              els.video.play().catch(function () {});
-              showToast('Toca 🔇 para activar el sonido');
-            });
-          }
-        };
-
-        els.video.onerror = function () {
-          if (myToken !== state.playToken) return;
-          discardDeadChannel(ch, 'error de transmisión');
-        };
-
-        if (window.Hls && window.Hls.isSupported()) {
-          var hls = new window.Hls({
-            enableWorker: false,
-            lowLatencyMode: true,
-            manifestLoadingTimeOut: 4500,
-            manifestLoadingMaxRetry: 0,
-            levelLoadingTimeOut: 4500,
-            levelLoadingMaxRetry: 1,
-            fragLoadingTimeOut: 5500,
-            fragLoadingMaxRetry: 1
-          });
-          state.hlsInstance = hls;
-
-          hls.on(window.Hls.Events.ERROR, function (event, data) {
-            if (myToken !== state.playToken) return;
-            if (data && data.fatal) {
-              discardDeadChannel(ch, 'señal caída o bloqueada');
-            } else if (data && data.details === 'bufferStalledError') {
-              state.stallCount += 1;
-              if (state.stallCount >= 2) {
-                discardDeadChannel(ch, 'señal inestable');
-              }
-            }
-          });
-
-          hls.loadSource(ch.url);
-          hls.attachMedia(els.video);
-          hls.on(window.Hls.Events.MANIFEST_PARSED, function () {
-            if (myToken !== state.playToken) return;
-            var p = els.video.play();
-            if (p && p.catch) {
-              p.catch(function () {
-                els.video.muted = true;
-                updateVolumeUI();
-                els.video.play().catch(function () {});
-              });
-            }
-          });
-        } else if (els.video.canPlayType('application/vnd.apple.mpegurl')) {
-          els.video.src = ch.url;
-          els.video.play().catch(function () {});
-        } else {
-          discardDeadChannel(ch, 'formato no soportado');
-        }
-      }
-
-      function stepChannel(delta) {
-        if (!state.filteredChannels.length) return;
-        var curIdx = -1;
-        if (state.currentChannel) {
-          for (var i = 0; i < state.filteredChannels.length; i++) {
-            if (state.filteredChannels[i].url === state.currentChannel.url) {
-              curIdx = i;
-              break;
-            }
-          }
-        }
-        var nextIdx = curIdx + delta;
-        if (nextIdx < 0) nextIdx = state.filteredChannels.length - 1;
-        if (nextIdx >= state.filteredChannels.length) nextIdx = 0;
-        playChannel(state.filteredChannels[nextIdx]);
-      }
+      });
 
       // =========================================================================
-      // 12. EVENTOS DE BOTONES, BUSQUEDA, MODAL Y CONTROL REMOTO LG webOS
+      // 10. EVENTOS DE BOTONES Y MODAL M3U
       // =========================================================================
-      els.playPauseBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        if (!state.currentChannel) return;
-        if (els.video.paused) {
-          state.userPaused = false;
-          els.video.play().catch(function () {});
-          els.playPauseBtn.textContent = '⏸';
-        } else {
-          state.userPaused = true;
-          els.video.pause();
-          els.playPauseBtn.textContent = '▶';
-        }
+      els.playPauseBtn.addEventListener('click', togglePlayPause);
+      els.prevBtn.addEventListener('click', function () { stepChannel(-1); });
+      els.nextBtn.addEventListener('click', function () { stepChannel(1); });
+
+      els.muteBtn.addEventListener('click', function () {
+        els.video.muted = !els.video.muted;
+        els.muteBtn.textContent = els.video.muted ? '🔇' : '🔊';
         showControlsTemporarily();
       });
 
-      els.prevBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        stepChannel(-1);
+      els.volumeSlider.addEventListener('input', function () {
+        var vol = parseInt(els.volumeSlider.value, 10) / 100;
+        els.video.volume = vol;
+        els.video.muted = (vol === 0);
+        els.muteBtn.textContent = els.video.muted ? '🔇' : '🔊';
+        showControlsTemporarily();
       });
 
-      els.nextBtn.addEventListener('click', function (e) {
-        e.stopPropagation();
-        stepChannel(1);
+      els.fitContainBtn.addEventListener('click', function () { setFitMode('contain'); });
+      els.fitCoverBtn.addEventListener('click', function () { setFitMode('cover'); });
+      els.fitFillBtn.addEventListener('click', function () { setFitMode('fill'); });
+
+      els.qualityCapBtn.addEventListener('click', function () {
+        if (state.maxQualityHeight === 720) {
+          state.maxQualityHeight = 1080;
+        } else if (state.maxQualityHeight === 1080) {
+          state.maxQualityHeight = 480;
+        } else {
+          state.maxQualityHeight = 720;
+        }
+        safeSetStorage('sudamerica_tv_maxq_v2', String(state.maxQualityHeight));
+        updateQualityCapUI();
+        applyQualityCapToHls();
+        showToast('Modo adaptativo: arranca ligero (~320p) y sube hasta ' + state.maxQualityHeight + 'p');
+        showControlsTemporarily();
       });
+
+      els.fullscreenBtn.addEventListener('click', function () { toggleFullscreen(); });
+      els.expandBtn.addEventListener('click', function () { toggleFullscreen(true); });
+      els.exitFsBtn.addEventListener('click', function () { toggleFullscreen(false); });
 
       els.favCurrentBtn.addEventListener('click', function () {
-        if (state.currentChannel) toggleFavorite(state.currentChannel);
+        if (state.currentChannel) {
+          toggleFavorite(state.currentChannel);
+        } else {
+          showToast('Primero selecciona un canal');
+        }
       });
 
       els.reloadBtn.addEventListener('click', function () {
@@ -2422,112 +2308,222 @@
       });
 
       els.searchInput.addEventListener('input', function () {
-        state.searchQuery = this.value;
-        applySearchAndRender();
+        state.searchQuery = els.searchInput.value;
+        renderChannels();
       });
 
-      // Mostrar controles al mover mouse o tocar el reproductor (desaparecen a los 3s)
       els.playerBox.addEventListener('mousemove', showControlsTemporarily);
       els.playerBox.addEventListener('touchstart', showControlsTemporarily);
-      els.playerBox.addEventListener('click', showControlsTemporarily);
+      els.video.addEventListener('click', function () {
+        if (els.playerControls.classList.contains('controls-hidden')) {
+          showControlsTemporarily();
+        } else if (state.isFullscreen) {
+          togglePlayPause();
+        }
+      });
 
-      // Modal M3U (también pasa por el escáner de buena señal)
+      // Modal M3U personalizado
       els.openM3uBtn.addEventListener('click', function () {
         els.m3uModal.classList.add('open');
         els.m3uUrlInput.focus();
       });
+
       els.closeM3uBtn.addEventListener('click', function () {
         els.m3uModal.classList.remove('open');
+        focusActiveOrFirstChannel();
       });
+
       els.loadM3uBtn.addEventListener('click', function () {
         var url = els.m3uUrlInput.value.trim();
-        if (!url) return;
+        if (!url || (url.indexOf('http://') !== 0 && url.indexOf('https://') !== 0)) {
+          showToast('Ingresa una URL válida http:// o https://');
+          return;
+        }
         els.m3uModal.classList.remove('open');
-        showToast('Escaneando canales con buena señal...');
-        state.scanToken += 1;
-        var myToken = state.scanToken;
+        stopBackgroundScan();
+        els.sidebarTitle.textContent = 'Lista M3U';
+        els.bgScanBanner.classList.add('active');
+        els.bgScanText.textContent = 'Descargando lista M3U...';
 
-        fetchTextXHR(url, 7000, function (text) {
-          var added = parseM3U(text, 'Lista M3U');
-          if (added.length > 0) {
-            scanAndFilterGoodChannels(added, state.activeCountry, 'Lista M3U', myToken, function (goodAdded) {
-              if (myToken !== state.scanToken) return;
-              state.channels = goodAdded.concat(state.channels);
-              state.verifiedCache[state.activeCountry] = state.channels.slice();
-              applySearchAndRender();
-              els.m3uUrlInput.value = '';
-              showToast('Se agregaron ' + goodAdded.length + ' canales con buena señal');
-            });
-          } else {
-            showToast('No se encontraron canales válidos en esa URL');
+        var sessionId = state.scanSessionId;
+        fetchTextXHR(url, 8000, function (err, text) {
+          if (sessionId !== state.scanSessionId) return;
+          if (err || !text) {
+            els.bgScanBanner.classList.remove('active');
+            showToast('No se pudo cargar esa lista M3U');
+            return;
           }
-        }, function () {
-          showToast('No se pudo leer esa lista M3U');
+          var parsed = parseM3U(text, 'M3U', 'custom');
+          runVerificationScan('custom', parsed, sessionId);
         });
       });
 
-      // Control remoto LG webOS (Canal +/-, Back, Flechas, OK)
-      document.addEventListener('keydown', function (e) {
-        var code = e.keyCode || e.which;
-        showControlsTemporarily();
+      // =========================================================================
+      // 11. CONTROL REMOTO LG webOS (FLECHAS, OK, BACK, CH±, 0-9)
+      // =========================================================================
+      document.addEventListener('keydown', function (ev) {
+        var code = ev.keyCode || ev.which;
+        var key = ev.key || '';
+        var active = document.activeElement;
+        var isTyping = active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA');
 
-        var tag = document.activeElement ? document.activeElement.tagName : '';
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-
-        // Back (LG webOS = 461, Escape = 27)
-        if (code === 461 || code === 27) {
+        // BACK (LG webOS = 461, Escape = 27, Backspace = 8 fuera de inputs)
+        if (code === 461 || code === 27 || (code === 8 && !isTyping)) {
           if (els.m3uModal.classList.contains('open')) {
-            e.preventDefault();
+            ev.preventDefault();
             els.m3uModal.classList.remove('open');
-          } else if (state.isFullscreen) {
-            e.preventDefault();
-            exitFullscreen();
+            focusActiveOrFirstChannel();
+            return;
+          }
+          if (state.isFullscreen) {
+            ev.preventDefault();
+            toggleFullscreen(false);
+            return;
           }
           return;
         }
 
-        // Canal + / PageUp (427, 33) -> siguiente canal
-        if (code === 427 || code === 33) {
-          e.preventDefault();
-          stepChannel(1);
+        if (isTyping) return;
+
+        // Botones numéricos 0-9 del control remoto para marcar canal directo
+        if ((code >= 48 && code <= 57) || (code >= 96 && code <= 105)) {
+          ev.preventDefault();
+          var digit = (code >= 96) ? String(code - 96) : String(code - 48);
+          handleDigitPress(digit);
           return;
         }
 
-        // Canal - / PageDown (428, 34) -> canal anterior
+        // CH+ (427 / PageUp 33) y CH- (428 / PageDown 34)
+        if (code === 427 || code === 33) {
+          ev.preventDefault();
+          stepChannel(1);
+          return;
+        }
         if (code === 428 || code === 34) {
-          e.preventDefault();
+          ev.preventDefault();
           stepChannel(-1);
           return;
         }
 
-        // Navegación con flechas arriba/abajo dentro de la lista de canales
-        if (code === 38 || code === 40) {
+        // En Pantalla Completa: ↑/↓ cambian canal, OK muestra controles / pausa
+        if (state.isFullscreen) {
+          if (code === 38 || key === 'ArrowUp') {
+            ev.preventDefault();
+            stepChannel(-1);
+            return;
+          }
+          if (code === 40 || key === 'ArrowDown') {
+            ev.preventDefault();
+            stepChannel(1);
+            return;
+          }
+          if (code === 13 || key === 'Enter') {
+            ev.preventDefault();
+            showControlsTemporarily();
+            return;
+          }
+        }
+
+        // Navegación cómoda por zonas con las flechas del control remoto
+        if (active && active.classList.contains('channel-item')) {
           var items = els.channelList.querySelectorAll('.channel-item');
-          if (!items.length) return;
-          var activeEl = document.activeElement;
           var idx = -1;
           for (var i = 0; i < items.length; i++) {
-            if (items[i] === activeEl) {
-              idx = i;
-              break;
-            }
+            if (items[i] === active) { idx = i; break; }
           }
-          if (idx !== -1) {
-            e.preventDefault();
-            var next = idx + (code === 40 ? 1 : -1);
-            if (next >= 0 && next < items.length) {
-              items[next].focus();
+          if (code === 40 || key === 'ArrowDown') {
+            ev.preventDefault();
+            if (idx >= 0 && idx < items.length - 1) {
+              items[idx + 1].focus();
+              items[idx + 1].scrollIntoView({ block: 'nearest' });
             }
+            return;
           }
+          if (code === 38 || key === 'ArrowUp') {
+            ev.preventDefault();
+            if (idx > 0) {
+              items[idx - 1].focus();
+              items[idx - 1].scrollIntoView({ block: 'nearest' });
+            } else {
+              var activeTab = els.countryTabs.querySelector('.country-tab.active');
+              if (activeTab) activeTab.focus();
+            }
+            return;
+          }
+          if (code === 37 || key === 'ArrowLeft') {
+            ev.preventDefault();
+            showControlsTemporarily();
+            els.fullscreenBtn.focus();
+            return;
+          }
+        } else if (active && active.classList.contains('country-tab')) {
+          var tabs = els.countryTabs.querySelectorAll('.country-tab');
+          var tIdx = -1;
+          for (var t = 0; t < tabs.length; t++) {
+            if (tabs[t] === active) { tIdx = t; break; }
+          }
+          if (code === 39 || key === 'ArrowRight') {
+            ev.preventDefault();
+            if (tIdx >= 0 && tIdx < tabs.length - 1) {
+              tabs[tIdx + 1].focus();
+              tabs[tIdx + 1].scrollIntoView({ block: 'nearest', inline: 'center' });
+            }
+            return;
+          }
+          if (code === 37 || key === 'ArrowLeft') {
+            ev.preventDefault();
+            if (tIdx > 0) {
+              tabs[tIdx - 1].focus();
+              tabs[tIdx - 1].scrollIntoView({ block: 'nearest', inline: 'center' });
+            }
+            return;
+          }
+          if (code === 40 || key === 'ArrowDown') {
+            ev.preventDefault();
+            focusActiveOrFirstChannel();
+            return;
+          }
+        } else if (active && (active.classList.contains('ctrl-btn') || active.classList.contains('btn') || active.classList.contains('vol-btn'))) {
+          if (code === 39 || key === 'ArrowRight') {
+            var nextEl = active.nextElementSibling;
+            if (nextEl && nextEl.classList.contains('tv-focusable')) {
+              ev.preventDefault();
+              nextEl.focus();
+            } else {
+              ev.preventDefault();
+              focusActiveOrFirstChannel();
+            }
+            return;
+          }
+          if (code === 37 || key === 'ArrowLeft') {
+            var prevEl = active.previousElementSibling;
+            if (prevEl && prevEl.classList.contains('tv-focusable')) {
+              ev.preventDefault();
+              prevEl.focus();
+            }
+            return;
+          }
+          if (code === 38 || key === 'ArrowUp') {
+            ev.preventDefault();
+            var tab = els.countryTabs.querySelector('.country-tab.active');
+            if (tab) tab.focus();
+            return;
+          }
+        } else if (code === 40 || code === 38 || code === 37 || code === 39) {
+          ev.preventDefault();
+          focusActiveOrFirstChannel();
         }
       });
 
       // =========================================================================
-      // 13. ARRANQUE INICIAL
+      // 12. ARRANQUE INICIAL
       // =========================================================================
-      updateVolumeUI();
-      renderCountryTabs();
-      selectCountry(state.activeCountry, false);
+      try {
+        updateQualityCapUI();
+        selectCountry('pe', false);
+      } catch (initErr) {
+        setOverlay(true, false, 'Error al iniciar', 'Pulsa Actualizar para reintentar.');
+      }
     })();
   </script>
 </body>
