@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sudamérica TV - Smart TV LG &amp; Celular</title>
+  <!-- hls.js v0.14.17: compatible con navegadores antiguos y celulares -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@0.14.17/dist/hls.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background-color: #070b14;
+      color: #f8fafc;
+      font-family: Arial, Helvetica, sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ================= MODO PANTALLA COMPLETA REAL PARA LG UJ620 ================= */
+    body.tv-fullscreen {
+      overflow: hidden !important;
+      background-color: #000000 !important;
+    }
+
+    body.tv-fullscreen .app-header,
+    body.tv-fullscreen .list-cell,
+    body.tv-fullscreen .player-footer {
+      display: none !important;
+    }
+
+    body.tv-fullscreen .main-layout,
+    body.tv-fullscreen .player-cell {
+      display: block !important;
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      z-index: 9998 !important;
+      background-color: #000000 !important;
+    }
+
+    body.tv-fullscreen .player-shell {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      border: none !important;
+      border-radius: 0 !important;
+      z-index: 9999 !important;
+      background-color: #000000 !important;
+    }
+
+    /* ================= ENCABEZADO SUPERIOR ================= */
+    .app-header {
+      width: 100%;
+      background-color: #0b1120;
+      border-bottom: 1px solid #1e293b;
+      padding: 8px 14px;
+    }
+
+    .header-top {
+      display: table;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .brand-cell {
+      display: table-cell;
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    .brand-logo {
+      display: inline-block;
+      vertical-align: middle;
+      width: 38px;
+      height: 38px;
+      line-height: 38px;
+      text-align: center;
+      border-radius: 9px;
+      background-color: #2563eb;
+      color: #ffffff;
+      font-weight: bold;
+      font-size: 16px;
+      margin-right: 10px;
+    }
+
+    .brand-text {
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .brand-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 14px;
+      color: #94a3b8;
+    }
+
+    .hint-cell {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: center;
+      padding: 0 10px;
+    }
+
+    .remote-hint {
+      display: inline-block;
+      background-color: #162036;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 15px;
+    }
+
+    .tools-cell {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .search-box {
+      width: 210px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background-color: #111827;
+      color: #ffffff;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .btn-m3u {
+      padding: 8px 14px;
+      margin-left: 6px;
+      border-radius: 8px;
+      border: 1px solid #3b82f6;
+      background-color: #1d4ed8;
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* ================= PESTAÑAS DE PAÍSES ================= */
+    .tabs-bar {
+      width: 100%;
+      white-space: nowrap;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .tab-btn {
+      display: inline-block;
+      padding: 8px 16px;
+      margin-right: 7px;
+      border-radius: 18px;
+      border: 1px solid #1e293b;
+      background-color: #111827;
+      color: #cbd5e1;
+      font-size: 17px;
+      font-weight: bold;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .tab-btn .tab-code {
+      color: #60a5fa;
+      margin-right: 5px;
+      font-size: 15px;
+    }
+
+    .tab-btn.active {
+      background-color: #2563eb;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
+    .tab-btn.active .tab-code {
+      color: #fde047;
+    }
+
+    /* ================= LAYOUT PRINCIPAL: VIDEO IZQ + UNA SOLA LISTA DER ================= */
+    .main-layout {
+      display: table;
+      table-layout: fixed;
+      width: 100%;
+      padding: 10px 14px;
+    }
+
+    .player-cell {
+      display: table-cell;
+      vertical-align: top;
+      width: 64%;
+      padding-right: 12px;
+    }
+
+    .list-cell {
+      display: table-cell;
+      vertical-align: top;
+      width: 36%;
+    }
+
+    .player-shell {
+      position: relative;
+      width: 100%;
+      height: 460px;
+      background-color: #000000;
+      border: 1px solid #1e293b;
+      z-index: 1;
+    }
+
+    .player-shell video {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      background-color: transparent;
+      object-fit: contain;
+      -webkit-transform: translateZ(0);
+      transform: translateZ(0);
+    }
+
+    .player-idle,
+    .player-loader {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      background-color: rgba(7, 11, 20, 0.94);
+      text-align: center;
+      padding: 18% 24px 0 24px;
+    }
+
+    .player-loader {
+      display: none;
+      z-index: 5;
+    }
+
+    .idle-title {
+      font-size: 26px;
+      font-weight: bold;
+      color: #ffffff;
+      margin-bottom: 10px;
+    }
+
+    .idle-desc {
+      font-size: 16px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 14px auto;
+      border: 4px solid #1e293b;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      -webkit-animation: spin 0.9s linear infinite;
+      animation: spin 0.9s linear infinite;
+    }
+
+    @-webkit-keyframes spin {
+      to { -webkit-transform: rotate(360deg); }
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loader-title {
+      font-size: 22px;
+      font-weight: bold;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .loader-sub {
+      font-size: 15px;
+      color: #93c5fd;
+    }
+
+    /* ================= HUD FLOTANTE EN PANTALLA COMPLETA ================= */
+    .hud-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 10;
+      pointer-events: none;
+      display: none;
+    }
+
+    .hud-layer.visible {
+      display: block;
+    }
+
+    .hud-top {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      right: 18px;
+    }
+
+    .hud-pill {
+      display: inline-block;
+      background-color: rgba(15, 23, 42, 0.88);
+      border: 1px solid #334155;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 22px;
+      font-weight: bold;
+    }
+
+    .hud-num {
+      color: #60a5fa;
+      margin-right: 8px;
+    }
+
+    .hud-bottom {
+      position: absolute;
+      bottom: 18px;
+      left: 18px;
+      right: 18px;
+      background-color: rgba(15, 23, 42, 0.88);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 12px 18px;
+      color: #e2e8f0;
+      font-size: 18px;
+      pointer-events: auto;
+    }
+
+    .hud-key {
+      display: inline-block;
+      background-color: #1e293b;
+      border: 1px solid #475569;
+      color: #facc15;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-weight: bold;
+      margin-right: 5px;
+      font-size: 16px;
+    }
+
+    .hud-sep {
+      margin: 0 10px;
+      color: #475569;
+    }
+
+    .hud-exit-btn {
+      float: right;
+      background-color: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 15px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    /* ================= BARRA INFERIOR DEL REPRODUCTOR ================= */
+    .player-footer {
+      margin-top: 8px;
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 14px;
+      display: table;
+      width: 100%;
+    }
+
+    .pf-left {
+      display: table-cell;
+      vertical-align: middle;
+    }
+
+    .pf-right {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .pf-badge {
+      display: inline-block;
+      vertical-align: middle;
+      width: 48px;
+      height: 48px;
+      line-height: 48px;
+      text-align: center;
+      border-radius: 9px;
+      background-color: #1e293b;
+      color: #60a5fa;
+      font-weight: bold;
+      font-size: 20px;
+      margin-right: 12px;
+    }
+
+    .pf-info {
+      display: inline-block;
+      vertical-align: middle;
+      max-width: 75%;
+    }
+
+    .pf-status {
+      font-size: 14px;
+      font-weight: bold;
+      color: #4ade80;
+      text-transform: uppercase;
+    }
+
+    .pf-title {
+      font-size: 23px;
+      font-weight: bold;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .pf-sub {
+      font-size: 15px;
+      color: #94a3b8;
+    }
+
+    .action-btn {
+      display: inline-block;
+      padding: 10px 16px;
+      margin-left: 6px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #f8fafc;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .action-btn.primary {
+      background-color: #2563eb;
+      border-color: #3b82f6;
+      color: #ffffff;
+    }
+
+    .action-btn.fav-on {
+      background-color: #854d0e;
+      border-color: #facc15;
+      color: #fef08a;
+    }
+
+    /* ================= PANEL DERECHO: UNA SOLA LISTA VERTICAL ================= */
+    .channels-panel {
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .channels-header {
+      padding: 11px 14px;
+      border-bottom: 1px solid #1e293b;
+      display: table;
+      width: 100%;
+    }
+
+    .channels-title-wrap {
+      display: table-cell;
+      vertical-align: middle;
+    }
+
+    .channels-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #ffffff;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    .count-pill {
+      display: inline-block;
+      vertical-align: middle;
+      background-color: #1d4ed8;
+      color: #ffffff;
+      padding: 3px 12px;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: bold;
+      margin-left: 8px;
+    }
+
+    .channels-btns {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .mini-btn {
+      padding: 7px 12px;
+      margin-left: 4px;
+      border-radius: 7px;
+      border: 1px solid #334155;
+      background-color: #1e293b;
+      color: #cbd5e1;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .verify-bar {
+      padding: 6px 14px;
+      background-color: #111827;
+      border-bottom: 1px solid #1e293b;
+      color: #93c5fd;
+      font-size: 14px;
+      font-weight: bold;
+      display: none;
+    }
+
+    .verify-bar.active {
+      display: block;
+    }
+
+    .channel-list {
+      width: 100%;
+      height: 520px;
+      overflow-y: auto;
+      padding: 8px 10px;
+      position: relative;
+    }
+
+    .ch-row {
+      display: table;
+      table-layout: fixed;
+      width: 100%;
+      margin: 0 0 9px 0;
+      padding: 12px 12px;
+      border-radius: 10px;
+      background-color: #162036;
+      border: 3px solid transparent;
+      cursor: pointer;
+    }
+
+    .ch-row.playing {
+      background-color: #1e3a8a;
+      border-color: #3b82f6;
+    }
+
+    .ch-row.focused {
+      background-color: #1d4ed8;
+      border-color: #facc15;
+    }
+
+    .ch-num-cell {
+      display: table-cell;
+      vertical-align: middle;
+      width: 52px;
+    }
+
+    .ch-num {
+      display: inline-block;
+      width: 42px;
+      height: 42px;
+      line-height: 42px;
+      text-align: center;
+      border-radius: 9px;
+      background-color: #0f172a;
+      color: #93c5fd;
+      font-weight: bold;
+      font-size: 19px;
+    }
+
+    .ch-row.focused .ch-num {
+      background-color: #facc15;
+      color: #0f172a;
+    }
+
+    .ch-info-cell {
+      display: table-cell;
+      vertical-align: middle;
+      padding: 0 8px;
+      overflow: hidden;
+    }
+
+    .ch-name {
+      font-size: 21px;
+      font-weight: bold;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+
+    .ch-meta {
+      font-size: 15px;
+      color: #cbd5e1;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ch-live-dot {
+      color: #4ade80;
+      font-weight: bold;
+    }
+
+    .ch-qual-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 1px 7px;
+      border-radius: 4px;
+      background-color: #1e293b;
+      color: #93c5fd;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .ch-fav-cell {
+      display: table-cell;
+      vertical-align: middle;
+      text-align: right;
+      width: 46px;
+    }
+
+    .ch-star {
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .ch-star.active {
+      color: #facc15;
+    }
+
+    .empty-msg {
+      padding: 36px 18px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+
+    /* ================= MODAL M3U ================= */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.78);
+      z-index: 10050;
+      padding-top: 10%;
+    }
+
+    .modal-backdrop.open {
+      display: block;
+    }
+
+    .modal-card {
+      width: 90%;
+      max-width: 500px;
+      margin: 0 auto;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .modal-title {
+      font-size: 21px;
+      font-weight: bold;
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background-color: #111827;
+      color: #ffffff;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .modal-actions {
+      text-align: right;
+      margin-top: 8px;
+    }
+
+    /* ================= AVISOS Y MARCADOR NUMÉRICO ================= */
+    .toast-box {
+      display: none;
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      margin-left: -180px;
+      width: 360px;
+      text-align: center;
+      background-color: rgba(30, 41, 59, 0.96);
+      border: 1px solid #60a5fa;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 17px;
+      font-weight: bold;
+      z-index: 10100;
+    }
+
+    .toast-box.show {
+      display: block;
+    }
+
+    .zap-osd {
+      display: none;
+      position: fixed;
+      top: 24px;
+      right: 28px;
+      background-color: rgba(15, 23, 42, 0.92);
+      border: 2px solid #facc15;
+      color: #facc15;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 32px;
+      font-weight: bold;
+      z-index: 10110;
+    }
+
+    .zap-osd.show {
+      display: block;
+    }
+
+    /* ================= RESPONSIVO TV (100% PANTALLA) Y CELULAR ================= */
+    @media (min-width: 921px) {
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      .app-header {
+        width: 100%;
+        padding: 8px 14px;
+      }
+      .main-layout {
+        width: 100%;
+        padding: 8px 12px 10px 12px;
+      }
+      .player-cell {
+        width: 64%;
+        padding-right: 12px;
+      }
+      .list-cell {
+        width: 36%;
+      }
+    }
+
+    @media (max-width: 920px) {
+      html, body {
+        height: 100%;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .app-header {
+        padding: 8px 10px;
+      }
+      .header-top {
+        display: block;
+        width: 100%;
+        margin-bottom: 6px;
+      }
+      .brand-cell {
+        display: inline-block;
+        vertical-align: middle;
+        width: 48%;
+        overflow: hidden;
+      }
+      .brand-logo {
+        width: 28px;
+        height: 28px;
+        line-height: 28px;
+        font-size: 12px;
+        margin-right: 6px;
+      }
+      .brand-title {
+        font-size: 15px;
+      }
+      .brand-sub {
+        font-size: 10px;
+      }
+      .hint-cell {
+        display: none;
+      }
+      .tools-cell {
+        display: inline-block;
+        vertical-align: middle;
+        width: 52%;
+        text-align: right;
+      }
+      .search-box {
+        width: 58%;
+        padding: 6px 8px;
+        font-size: 12px;
+      }
+      .btn-m3u {
+        padding: 6px 8px;
+        font-size: 12px;
+        margin-left: 3px;
+      }
+      .brand-logo {
+        width: 32px;
+        height: 32px;
+        line-height: 32px;
+        font-size: 14px;
+        margin-right: 8px;
+      }
+      .brand-title {
+        font-size: 18px;
+      }
+      .brand-sub {
+        font-size: 11px;
+      }
+      .hint-cell {
+        display: none;
+      }
+      .search-box {
+        width: 125px;
+        padding: 7px 10px;
+        font-size: 14px;
+      }
+      .btn-m3u {
+        padding: 7px 10px;
+        font-size: 13px;
+      }
+      .tabs-bar {
+        -webkit-overflow-scrolling: touch;
+        padding-bottom: 4px;
+      }
+      .tab-btn {
+        padding: 7px 13px;
+        font-size: 14px;
+        margin-right: 6px;
+      }
+      .tab-btn .tab-code {
+        font-size: 12px;
+      }
+      .main-layout {
+        display: block;
+        width: 100%;
+        padding: 0;
+      }
+      /* Reproductor fijo arriba en celular para ver TV mientras exploras la lista */
+      .player-cell {
+        display: block;
+        width: 100%;
+        padding: 0;
+        position: -webkit-sticky;
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background-color: #070b14;
+        border-bottom: 1px solid #1e293b;
+      }
+      .player-shell {
+        width: 100%;
+        height: 56.25vw;
+        max-height: 280px;
+        min-height: 195px;
+        border-left: none;
+        border-right: none;
+      }
+      .player-idle {
+        padding: 12% 16px 0 16px;
+      }
+      .idle-title {
+        font-size: 19px;
+        margin-bottom: 6px;
+      }
+      .idle-desc {
+        font-size: 13px;
+      }
+      .player-footer {
+        display: block;
+        width: 100%;
+        margin-top: 0;
+        border: none;
+        border-radius: 0;
+        padding: 8px 10px;
+        background-color: #0b1120;
+      }
+      .pf-left {
+        display: block;
+        width: 100%;
+        margin-bottom: 8px;
+        white-space: nowrap;
+        overflow: hidden;
+      }
+      .pf-badge {
+        width: 34px;
+        height: 34px;
+        line-height: 34px;
+        font-size: 14px;
+        margin-right: 8px;
+      }
+      .pf-info {
+        max-width: calc(100% - 46px);
+      }
+      .pf-status {
+        font-size: 11px;
+      }
+      .pf-title {
+        font-size: 15px;
+      }
+      .pf-sub {
+        font-size: 11px;
+      }
+      .pf-right {
+        display: table;
+        table-layout: fixed;
+        width: 100%;
+        text-align: center;
+      }
+      .action-btn {
+        display: table-cell;
+        width: 49%;
+        padding: 9px 6px;
+        font-size: 13px;
+        margin-left: 0;
+        text-align: center;
+      }
+      .action-btn.primary {
+        border-left: 4px solid #0b1120;
+      }
+      .pf-badge {
+        width: 36px;
+        height: 36px;
+        line-height: 36px;
+        font-size: 15px;
+        margin-right: 8px;
+      }
+      .pf-info {
+        max-width: 60%;
+      }
+      .pf-status {
+        font-size: 11px;
+      }
+      .pf-title {
+        font-size: 16px;
+      }
+      .pf-sub {
+        font-size: 12px;
+      }
+      .pf-right {
+        display: table-cell;
+        vertical-align: middle;
+        text-align: right;
+      }
+      .action-btn {
+        padding: 8px 11px;
+        font-size: 13px;
+        margin-left: 4px;
+      }
+      .list-cell {
+        display: block;
+        width: 100%;
+        padding: 8px 8px 24px 8px;
+      }
+      .channels-header {
+        padding: 9px 10px;
+      }
+      .channels-title {
+        font-size: 18px;
+      }
+      .count-pill {
+        font-size: 13px;
+        padding: 2px 9px;
+      }
+      .mini-btn {
+        padding: 6px 9px;
+        font-size: 12px;
+      }
+      .channel-list {
+        height: auto;
+        max-height: none;
+        overflow-y: visible;
+        padding: 8px;
+      }
+      .ch-row {
+        padding: 11px 10px;
+        margin-bottom: 8px;
+        border-width: 2px;
+      }
+      .ch-num-cell {
+        width: 42px;
+      }
+      .ch-num {
+        width: 34px;
+        height: 34px;
+        line-height: 34px;
+        font-size: 15px;
+      }
+      .ch-name {
+        font-size: 16px;
+      }
+      .ch-meta {
+        font-size: 12px;
+      }
+      .ch-qual-tag {
+        font-size: 11px;
+      }
+      .ch-fav-cell {
+        width: 42px;
+      }
+      .ch-star {
+        font-size: 26px;
+        padding: 6px;
+      }
+      .hud-pill {
+        font-size: 16px;
+        padding: 8px 12px;
+      }
+      .hud-bottom {
+        font-size: 13px;
+        padding: 10px 12px;
+      }
+      .hud-key, .hud-sep {
+        display: none;
+      }
+      .toast-box {
+        width: 86%;
+        left: 7%;
+        margin-left: 0;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ================= ENCABEZADO ================= -->
+  <div class="app-header" id="appHeader">
+    <div class="header-top">
+      <div class="brand-cell">
+        <div class="brand-logo">TV</div>
+        <div class="brand-text">
+          <div class="brand-title">Sudamérica TV</div>
+          <div class="brand-sub">Smart TV LG &amp; Celular</div>
+        </div>
+      </div>
+
+      <div class="hint-cell">
+        <div class="remote-hint">&#9664; &#9654; Países &bull; &#9650; &#9660; Canales &bull; OK Ver (2x = Pantalla Completa) &bull; AMARILLO &#9733; Fav &bull; BACK Volver</div>
+      </div>
+
+      <div class="tools-cell">
+        <input type="text" id="searchInput" class="search-box" placeholder="Buscar canal..." />
+        <button type="button" id="openM3uBtn" class="btn-m3u">+ M3U</button>
+      </div>
+    </div>
+
+    <div class="tabs-bar" id="tabsBar"></div>
+  </div>
+
+  <!-- ================= CONTENIDO PRINCIPAL ================= -->
+  <div class="main-layout" id="mainLayout">
+    <!-- COLUMNA IZQUIERDA: REPRODUCTOR -->
+    <div class="player-cell">
+      <div class="player-shell" id="playerShell">
+        <video id="videoPlayer" playsinline webkit-playsinline autoplay controls></video>
+
+        <div class="player-idle" id="playerIdle">
+          <div class="idle-title">Elige un canal para empezar</div>
+          <div class="idle-desc">
+            Usa <strong>&#9664; &#9654;</strong> para cambiar de país, <strong>&#9650; &#9660;</strong> para bajar por todos los canales y <strong>OK</strong> para ver (2 veces = Pantalla Completa). Presiona <strong>BACK</strong> para volver al inicio.
+          </div>
+        </div>
+
+        <div class="player-loader" id="playerLoader">
+          <div class="spinner"></div>
+          <div class="loader-title" id="loaderTitle">Sintonizando canal...</div>
+          <div class="loader-sub" id="loaderSub">Iniciando en calidad rápida (260p)...</div>
+        </div>
+
+        <!-- HUD EN PANTALLA COMPLETA -->
+        <div class="hud-layer" id="hudLayer">
+          <div class="hud-top">
+            <div class="hud-pill">
+              <span class="hud-num" id="hudNum">01</span>
+              <span id="hudName">Canal en vivo</span>
+            </div>
+          </div>
+          <div class="hud-bottom">
+            <span class="hud-key">BACK</span> Volver al inicio
+            <span class="hud-sep">|</span>
+            <span class="hud-key">&#9650; &#9660; / P+-</span> Cambiar canal
+            <span class="hud-sep">|</span>
+            <span class="hud-key">0-9</span> Ir a canal
+            <span class="hud-mobile-tip" style="color:#93c5fd;font-weight:bold;">Desliza &#8593;&#8595; para cambiar canal &bull; Toca para ocultar</span>
+            <button type="button" id="hudExitBtn" class="hud-exit-btn">Volver al inicio</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BARRA INFERIOR DEL REPRODUCTOR -->
+      <div class="player-footer" id="playerFooter">
+        <div class="pf-left">
+          <div class="pf-badge" id="pfBadge">TV</div>
+          <div class="pf-info">
+            <div class="pf-status" id="pfStatus">En espera</div>
+            <div class="pf-title" id="pfTitle">Ningún canal reproduciendo</div>
+            <div class="pf-sub" id="pfSub">Selecciona un canal de la lista</div>
+          </div>
+        </div>
+        <div class="pf-right">
+          <button type="button" id="btnFavCurrent" class="action-btn">&#9733; Favorito</button>
+          <button type="button" id="btnFullscreen" class="action-btn primary">Pantalla Completa</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLUMNA DERECHA: UNA SOLA LISTA VERTICAL -->
+    <div class="list-cell">
+      <div class="channels-panel" id="channelsPanel">
+        <div class="channels-header" id="channelsHeader">
+          <div class="channels-title-wrap">
+            <span class="channels-title" id="catTitle">Perú</span>
+            <span class="count-pill" id="catCount">0</span>
+          </div>
+          <div class="channels-btns">
+            <button type="button" id="btnRestore" class="mini-btn">Restaurar</button>
+            <button type="button" id="btnRefresh" class="mini-btn">Actualizar</button>
+          </div>
+        </div>
+        <div class="verify-bar" id="verifyBar">Verificando señales OK...</div>
+        <div class="channel-list" id="channelList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PARA AGREGAR CANAL O LISTA M3U -->
+  <div class="modal-backdrop" id="m3uModal">
+    <div class="modal-card">
+      <div class="modal-title">Agregar canal o lista M3U</div>
+      <input type="text" id="m3uNameInput" class="modal-input" placeholder="Nombre del canal (opcional si es lista .m3u)" />
+      <input type="text" id="m3uUrlInput" class="modal-input" placeholder="URL del canal (.m3u8) o lista (.m3u)" />
+      <div class="modal-actions">
+        <button type="button" id="btnCancelM3u" class="action-btn">Cancelar</button>
+        <button type="button" id="btnSaveM3u" class="action-btn primary">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AVISOS Y MARCADOR NUMÉRICO -->
+  <div class="toast-box" id="toastBox"></div>
+  <div class="zap-osd" id="zapOsd"></div>
+
+  <script>
+    (function () {
+      /* ================= CONFIGURACIÓN DE PAÍSES ================= */
+      var CATEGORIES = [
+        { id: 'pe', code: 'PE', name: 'Perú', url: 'https://iptv-org.github.io/iptv/countries/pe.m3u' },
+        { id: 'lat', code: 'LAT', name: 'Sur y Latino', url: 'https://iptv-org.github.io/iptv/languages/spa.m3u' },
+        { id: 'ca', code: 'CA', name: 'Centroamérica', url: 'https://iptv-org.github.io/iptv/countries/cr.m3u' },
+        { id: 'ar', code: 'AR', name: 'Argentina', url: 'https://iptv-org.github.io/iptv/countries/ar.m3u' },
+        { id: 'co', code: 'CO', name: 'Colombia', url: 'https://iptv-org.github.io/iptv/countries/co.m3u' },
+        { id: 'cl', code: 'CL', name: 'Chile', url: 'https://iptv-org.github.io/iptv/countries/cl.m3u' },
+        { id: 'ec', code: 'EC', name: 'Ecuador', url: 'https://iptv-org.github.io/iptv/countries/ec.m3u' },
+        { id: 'mx', code: 'MX', name: 'México', url: 'https://iptv-org.github.io/iptv/countries/mx.m3u' },
+        { id: 'es', code: 'ES', name: 'España', url: 'https://iptv-org.github.io/iptv/countries/es.m3u' },
+        { id: 'fav', code: '★', name: 'Favoritos', url: '' },
+        { id: 'custom', code: 'M3U', name: 'Propios', url: '' }
+      ];
+
+      /* Canales de respaldo por si falla temporalmente la descarga M3U */
+      var FALLBACK_PE = [
+        { name: 'TV Perú (720p)', url: 'https://cdnhd.iblups.com/hls/777b4d4cc0984575a7d14f6ee57dbcaf.m3u8', group: 'General' },
+        { name: 'Latina Noticias (720p)', url: 'https://live-latinatv.medcom.com.pa/live/latina.m3u8', group: 'Noticias' },
+        { name: 'Nativa TV Perú', url: 'https://oneplay.iptvperu.tv:1936/static/nativa1.stream/playlist.m3u8', group: 'Deportes' }
+      ];
+
+      /* ================= ESTADO GLOBAL ================= */
+      var state = {
+        activeCat: 'pe',
+        cache: {},
+        favorites: [],
+        customChannels: [],
+        currentChannel: null,
+        currentCat: 'pe',
+        currentIndex: -1,
+        focusedIndex: 0,
+        lastFocusedByCat: {},
+        isFullscreen: false,
+        hlsInstance: null,
+        hudTimer: null,
+        toastTimer: null,
+        zapBuffer: '',
+        zapTimer: null,
+        verifyToken: 0,
+        errorSkipTimer: null,
+        adaptTimer: null,
+        lockedLowRes: false,
+        upgradingAbr: false
+      };
+
+      /* ================= REFERENCIAS DOM ================= */
+      var appHeader = document.getElementById('appHeader');
+      var mainLayout = document.getElementById('mainLayout');
+      var channelsPanel = document.getElementById('channelsPanel');
+      var channelsHeader = document.getElementById('channelsHeader');
+      var verifyBar = document.getElementById('verifyBar');
+      var playerFooter = document.getElementById('playerFooter');
+      var tabsBar = document.getElementById('tabsBar');
+      var channelList = document.getElementById('channelList');
+      var catTitle = document.getElementById('catTitle');
+      var catCount = document.getElementById('catCount');
+      var videoEl = document.getElementById('videoPlayer');
+      var playerShell = document.getElementById('playerShell');
+      var playerIdle = document.getElementById('playerIdle');
+      var playerLoader = document.getElementById('playerLoader');
+      var loaderTitle = document.getElementById('loaderTitle');
+      var loaderSub = document.getElementById('loaderSub');
+      var hudLayer = document.getElementById('hudLayer');
+      var hudNum = document.getElementById('hudNum');
+      var hudName = document.getElementById('hudName');
+      var hudExitBtn = document.getElementById('hudExitBtn');
+      var pfBadge = document.getElementById('pfBadge');
+      var pfStatus = document.getElementById('pfStatus');
+      var pfTitle = document.getElementById('pfTitle');
+      var pfSub = document.getElementById('pfSub');
+      var btnFavCurrent = document.getElementById('btnFavCurrent');
+      var btnFullscreen = document.getElementById('btnFullscreen');
+      var btnRestore = document.getElementById('btnRestore');
+      var btnRefresh = document.getElementById('btnRefresh');
+      var searchInput = document.getElementById('searchInput');
+      var openM3uBtn = document.getElementById('openM3uBtn');
+      var m3uModal = document.getElementById('m3uModal');
+      var m3uNameInput = document.getElementById('m3uNameInput');
+      var m3uUrlInput = document.getElementById('m3uUrlInput');
+      var btnCancelM3u = document.getElementById('btnCancelM3u');
+      var btnSaveM3u = document.getElementById('btnSaveM3u');
+      var toastBox = document.getElementById('toastBox');
+      var zapOsd = document.getElementById('zapOsd');
+
+      /* ================= UTILIDADES ES5 (100% LG WEBOS 3.5) ================= */
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function showToast(msg) {
+        toastBox.innerHTML = escapeHtml(msg);
+        toastBox.className = 'toast-box show';
+        if (state.toastTimer) clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(function () {
+          toastBox.className = 'toast-box';
+        }, 2600);
+      }
+
+      function setHashSafe(hashStr) {
+        try {
+          if (window.location.hash !== hashStr) {
+            window.location.hash = hashStr;
+          }
+        } catch (e) {}
+      }
+
+      function isWebOS() {
+        var ua = (navigator.userAgent || '').toLowerCase();
+        return ua.indexOf('web0s') !== -1 || ua.indexOf('webos') !== -1 || ua.indexOf('netcast') !== -1 || typeof window.webOS !== 'undefined';
+      }
+
+      /* Descarga XHR clásica compatible con Chromium 38 (sin fetch ni Promise) */
+      function xhrGet(url, onSuccess, onError, timeoutMs) {
+        try {
+          var xhr = new XMLHttpRequest();
+          xhr.open('GET', url, true);
+          xhr.timeout = timeoutMs || 10000;
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4) {
+              if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) {
+                onSuccess(xhr.responseText);
+              } else {
+                onError();
+              }
+            }
+          };
+          xhr.ontimeout = onError;
+          xhr.onerror = onError;
+          xhr.send();
+        } catch (e) {
+          onError();
+        }
+      }
+
+      /* Resuelve rutas relativas de sub-playlists HLS (.m3u8) en ES5 */
+      function resolveRelativeUrl(baseUrl, relUrl) {
+        var rel = (relUrl || '').replace(/^\s+|\s+$/g, '');
+        if (!rel) return baseUrl;
+        if (rel.indexOf('http://') === 0 || rel.indexOf('https://') === 0) return rel;
+        var protoMatch = baseUrl.match(/^(https?:)\/\//i);
+        var proto = protoMatch ? protoMatch[1] : 'https:';
+        if (rel.indexOf('//') === 0) return proto + rel;
+
+        var originMatch = baseUrl.match(/^(https?:\/\/[^\/]+)/i);
+        var origin = originMatch ? originMatch[1] : '';
+        if (rel.charAt(0) === '/') return origin + rel;
+
+        var cleanBase = baseUrl.split('?')[0].split('#')[0];
+        var lastSlash = cleanBase.lastIndexOf('/');
+        var dir = lastSlash !== -1 ? cleanBase.substring(0, lastSlash + 1) : (origin + '/');
+        return dir + rel;
+      }
+
+      /* Extrae el primer segmento real (.ts / .m4s / .aac) de un media playlist */
+      function extractFirstSegmentUrl(mediaText, playlistUrl) {
+        if (!mediaText) return '';
+        var lines = mediaText.split(/\r?\n/);
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].replace(/^\s+|\s+$/g, '');
+          if (!line || line.charAt(0) === '#') continue;
+          if (line.indexOf('.m3u8') === -1) {
+            return resolveRelativeUrl(playlistUrl, line);
+          }
+        }
+        return '';
+      }
+
+      /* Verifica que el primer segmento de video sea descargable (sin bloqueo CORS/403) */
+      function probeSegmentAlive(segUrl, onOk, onFail) {
+        if (!segUrl) {
+          onFail();
+          return;
+        }
+        try {
+          var xhr = new XMLHttpRequest();
+          xhr.open('GET', segUrl, true);
+          xhr.timeout = 4200;
+          try {
+            xhr.setRequestHeader('Range', 'bytes=0-1024');
+          } catch (e) {}
+          var done = false;
+          function finish(ok) {
+            if (done) return;
+            done = true;
+            try { xhr.abort(); } catch (e) {}
+            if (ok) onOk();
+            else onFail();
+          }
+          xhr.onreadystatechange = function () {
+            if (xhr.readyState >= 2) {
+              if (xhr.status >= 200 && xhr.status < 300) {
+                finish(true);
+              } else if (xhr.status >= 400 || xhr.status === 0) {
+                if (xhr.readyState === 4) finish(false);
+              }
+            }
+          };
+          xhr.ontimeout = function () { finish(false); };
+          xhr.onerror = function () { finish(false); };
+          xhr.send();
+        } catch (e) {
+          onFail();
+        }
+      }
+
+      /* Busca dentro de un master .m3u8 la pista más cercana a 260p para inicio rápido */
+      function pickLowResVariantFromMaster(masterText, masterUrl) {
+        if (!masterText || masterText.indexOf('#EXT-X-STREAM-INF') === -1) {
+          return null;
+        }
+        var lines = masterText.split(/\r?\n/);
+        var variants = [];
+        var pendingInfo = null;
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].replace(/^\s+|\s+$/g, '');
+          if (!line) continue;
+          if (line.indexOf('#EXT-X-STREAM-INF:') === 0) {
+            var resMatch = line.match(/RESOLUTION=\s*\d+x(\d+)/i);
+            var bwMatch = line.match(/BANDWIDTH=\s*(\d+)/i);
+            pendingInfo = {
+              height: resMatch ? parseInt(resMatch[1], 10) : 0,
+              bandwidth: bwMatch ? parseInt(bwMatch[1], 10) : 99999999
+            };
+          } else if (line.charAt(0) !== '#' && pendingInfo) {
+            variants.push({
+              url: resolveRelativeUrl(masterUrl, line),
+              height: pendingInfo.height,
+              bandwidth: pendingInfo.bandwidth
+            });
+            pendingInfo = null;
+          }
+        }
+
+        if (variants.length === 0) return null;
+
+        var best = variants[0];
+        var bestScore = 999999;
+        var targetH = 260;
+        var maxH = 260;
+
+        for (var v = 0; v < variants.length; v++) {
+          var item = variants[v];
+          if (item.height > maxH) {
+            maxH = item.height;
+          }
+          var score;
+          if (item.height > 0) {
+            score = Math.abs(item.height - targetH);
+            if (item.height > 360) score += 200;
+          } else {
+            score = 500 + Math.floor(item.bandwidth / 10000);
+          }
+          if (score < bestScore) {
+            bestScore = score;
+            best = item;
+          }
+        }
+
+        var minH = best.height > 0 ? best.height : 260;
+        return {
+          url: best.url,
+          label: '260p',
+          maxHeight: maxH,
+          hasHigher: (variants.length > 1 && maxH > minH)
+        };
+      }
+
+      /* Verifica señales en vivo en lotes paralelos para mostrar SOLO canales "Señal OK" */
+      function verifyChannelsBatch(catId, rawList, token) {
+        var total = rawList.length;
+        var cursor = 0;
+        var checked = 0;
+        var okList = [];
+        var activeWorkers = 0;
+        var MAX_CONCURRENT = 8;
+        var MAX_STABLE_PER_CAT = 150;
+
+        state.cache[catId] = okList;
+
+        if (total === 0) {
+          if (state.activeCat === catId && state.verifyToken === token) {
+            verifyBar.className = 'verify-bar';
+            adjustLayoutHeight();
+            renderChannelList();
+          }
+          return;
+        }
+
+        if (state.activeCat === catId && state.verifyToken === token) {
+          verifyBar.className = 'verify-bar active';
+          verifyBar.innerHTML = 'Verificando canales estables: 0 / ' + total + '...';
+          adjustLayoutHeight();
+        }
+
+        function finishOne() {
+          activeWorkers--;
+          checked++;
+          if (state.verifyToken !== token) return;
+
+          if (state.activeCat === catId) {
+            verifyBar.innerHTML = 'Estables listos: ' + okList.length + ' (revisados ' + checked + '/' + total + ')';
+            if (okList.length === 1 || okList.length === 6 || okList.length % 12 === 0 || checked === total || okList.length >= MAX_STABLE_PER_CAT) {
+              renderChannelList();
+            }
+          }
+
+          if ((checked >= total || okList.length >= MAX_STABLE_PER_CAT) && activeWorkers === 0) {
+            okList.sort(function (a, b) {
+              return (a.pingMs || 9999) - (b.pingMs || 9999);
+            });
+            saveVerifiedCache(catId, okList);
+            if (state.activeCat === catId) {
+              verifyBar.className = 'verify-bar';
+              adjustLayoutHeight();
+              renderChannelList();
+            }
+            return;
+          }
+
+          probeNext();
+        }
+
+        function probeNext() {
+          if (state.verifyToken !== token) return;
+
+          while (activeWorkers < MAX_CONCURRENT && cursor < total && okList.length < MAX_STABLE_PER_CAT) {
+            (function (ch) {
+              activeWorkers++;
+              var t0 = new Date().getTime();
+              xhrGet(ch.url, function (text) {
+                if (state.verifyToken !== token) {
+                  activeWorkers--;
+                  return;
+                }
+
+                var hasHeader = text && text.indexOf('#EXTM3U') !== -1;
+                if (!hasHeader) {
+                  finishOne();
+                  return;
+                }
+
+                var lowVar = pickLowResVariantFromMaster(text, ch.url);
+                /* Si es master playlist, verificamos la pista ~260p y su primer segmento real de video */
+                if (lowVar && lowVar.url && lowVar.url !== ch.url) {
+                  xhrGet(lowVar.url, function (subText) {
+                    if (state.verifyToken !== token) {
+                      activeWorkers--;
+                      return;
+                    }
+                    if (subText && subText.indexOf('#EXTINF') !== -1) {
+                      var segUrl = extractFirstSegmentUrl(subText, lowVar.url);
+                      probeSegmentAlive(segUrl, function () {
+                        if (state.verifyToken !== token) {
+                          activeWorkers--;
+                          return;
+                        }
+                        var ms2 = Math.max(10, new Date().getTime() - t0);
+                        if (ms2 <= 5000 && okList.length < MAX_STABLE_PER_CAT) {
+                          okList.push({
+                            name: ch.name,
+                            url: ch.url,
+                            lowResUrl: lowVar.url,
+                            startQuality: '260p',
+                            maxQuality: lowVar.maxHeight || 720,
+                            hasHigher: !!lowVar.hasHigher,
+                            group: ch.group || 'General',
+                            pingMs: ms2,
+                            signalOk: true
+                          });
+                        }
+                        finishOne();
+                      }, function () {
+                        finishOne();
+                      });
+                    } else {
+                      finishOne();
+                    }
+                  }, function () {
+                    finishOne();
+                  }, 4000);
+                } else if (text.indexOf('#EXTINF') !== -1) {
+                  /* Playlist directa: verifica también su primer segmento de video real */
+                  var directSeg = extractFirstSegmentUrl(text, ch.url);
+                  probeSegmentAlive(directSeg, function () {
+                    if (state.verifyToken !== token) {
+                      activeWorkers--;
+                      return;
+                    }
+                    var ms = Math.max(10, new Date().getTime() - t0);
+                    if (ms <= 5000 && okList.length < MAX_STABLE_PER_CAT) {
+                      okList.push({
+                        name: ch.name,
+                        url: ch.url,
+                        lowResUrl: ch.url,
+                        startQuality: '260p',
+                        maxQuality: 260,
+                        hasHigher: false,
+                        group: ch.group || 'General',
+                        pingMs: ms,
+                        signalOk: true
+                      });
+                    }
+                    finishOne();
+                  }, function () {
+                    finishOne();
+                  });
+                } else {
+                  finishOne();
+                }
+              }, function () {
+                finishOne();
+              }, 4000);
+            })(rawList[cursor++]);
+          }
+        }
+
+        probeNext();
+      }
+
+      /* ================= ALMACENAMIENTO LOCAL (FAVORITOS, PROPIOS Y CACHÉ ESTABLE 12H) ================= */
+      function loadVerifiedCache(catId) {
+        try {
+          var raw = localStorage.getItem('satv_stable_v4_' + catId);
+          if (!raw) return null;
+          var parsed = JSON.parse(raw);
+          if (!parsed || !parsed.ts || !parsed.list || !parsed.list.length) return null;
+          var ageMs = new Date().getTime() - parsed.ts;
+          if (ageMs > 12 * 60 * 60 * 1000) return null;
+          return parsed.list;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function saveVerifiedCache(catId, list) {
+        try {
+          if (!list || !list.length) return;
+          localStorage.setItem('satv_stable_v4_' + catId, JSON.stringify({
+            ts: new Date().getTime(),
+            list: list
+          }));
+        } catch (e) {}
+      }
+
+      function loadStorage() {
+        try {
+          var favs = localStorage.getItem('satv_favorites_v2');
+          if (favs) state.favorites = JSON.parse(favs) || [];
+        } catch (e) {
+          state.favorites = [];
+        }
+        try {
+          var custom = localStorage.getItem('satv_custom_v2');
+          if (custom) state.customChannels = JSON.parse(custom) || [];
+        } catch (e) {
+          state.customChannels = [];
+        }
+      }
+
+      function saveStorage() {
+        try {
+          localStorage.setItem('satv_favorites_v2', JSON.stringify(state.favorites));
+          localStorage.setItem('satv_custom_v2', JSON.stringify(state.customChannels));
+        } catch (e) {}
+      }
+
+      function isFav(url) {
+        for (var i = 0; i < state.favorites.length; i++) {
+          if (state.favorites[i].url === url) return true;
+        }
+        return false;
+      }
+
+      function toggleFav(channel) {
+        if (!channel || !channel.url) return;
+        var idx = -1;
+        for (var i = 0; i < state.favorites.length; i++) {
+          if (state.favorites[i].url === channel.url) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx >= 0) {
+          state.favorites.splice(idx, 1);
+          showToast('Quitado de Favoritos');
+        } else {
+          state.favorites.push({
+            name: channel.name,
+            url: channel.url,
+            lowResUrl: channel.lowResUrl || channel.url,
+            startQuality: channel.startQuality || '260p',
+            group: channel.group || 'Favorito'
+          });
+          showToast('Agregado a Favoritos');
+        }
+        saveStorage();
+        updateFavButtonVisual();
+        renderChannelList();
+      }
+
+      function updateFavButtonVisual() {
+        if (state.currentChannel && isFav(state.currentChannel.url)) {
+          btnFavCurrent.className = 'action-btn fav-on';
+          btnFavCurrent.innerHTML = '&#9733; En Favoritos';
+        } else {
+          btnFavCurrent.className = 'action-btn';
+          btnFavCurrent.innerHTML = '&#9733; Favorito';
+        }
+      }
+
+      /* ================= PARSER M3U ================= */
+      function parseM3U(text, maxItems) {
+        var lines = (text || '').split(/\r?\n/);
+        var channels = [];
+        var seen = {};
+        var currentName = '';
+        var currentGroup = 'General';
+        var limit = maxItems || 260;
+
+        for (var i = 0; i < lines.length; i++) {
+          var line = lines[i].replace(/^\s+|\s+$/g, '');
+          if (!line) continue;
+
+          if (line.indexOf('#EXTINF:') === 0) {
+            var groupMatch = line.match(/group-title="([^"]*)"/i);
+            currentGroup = (groupMatch && groupMatch[1]) ? groupMatch[1] : 'General';
+            var commaIdx = line.lastIndexOf(',');
+            currentName = commaIdx !== -1 ? line.substring(commaIdx + 1).replace(/^\s+|\s+$/g, '') : 'Canal TV';
+          } else if (line.indexOf('http://') === 0 || line.indexOf('https://') === 0) {
+            if (line.indexOf('.m3u8') !== -1 || line.indexOf('m3u8') !== -1 || line.indexOf('/live') !== -1 || channels.length < 120) {
+              if (!seen[line]) {
+                seen[line] = true;
+                channels.push({
+                  name: currentName || ('Canal ' + (channels.length + 1)),
+                  url: line,
+                  group: currentGroup || 'General'
+                });
+                if (channels.length >= limit) break;
+              }
+            }
+            currentName = '';
+            currentGroup = 'General';
+          }
+        }
+        return channels;
+      }
+
+      /* ================= PESTAÑAS Y CATEGORÍAS ================= */
+      function getCategoryById(id) {
+        for (var i = 0; i < CATEGORIES.length; i++) {
+          if (CATEGORIES[i].id === id) return CATEGORIES[i];
+        }
+        return CATEGORIES[0];
+      }
+
+      function renderTabs() {
+        var html = '';
+        for (var i = 0; i < CATEGORIES.length; i++) {
+          var c = CATEGORIES[i];
+          var cls = c.id === state.activeCat ? 'tab-btn active' : 'tab-btn';
+          html += '<button type="button" class="' + cls + '" data-cat="' + c.id + '">' +
+                  '<span class="tab-code">' + escapeHtml(c.code) + '</span>' + escapeHtml(c.name) +
+                  '</button>';
+        }
+        tabsBar.innerHTML = html;
+
+        var btns = tabsBar.getElementsByTagName('button');
+        for (var j = 0; j < btns.length; j++) {
+          (function (btn) {
+            btn.onclick = function () {
+              selectCategory(btn.getAttribute('data-cat'));
+            };
+          })(btns[j]);
+        }
+      }
+
+      function getFilteredChannels(catId) {
+        var raw = [];
+        if (catId === 'fav') {
+          raw = state.favorites;
+        } else if (catId === 'custom') {
+          raw = state.customChannels;
+        } else {
+          raw = state.cache[catId] || [];
+        }
+
+        var q = (searchInput.value || '').toLowerCase().replace(/^\s+|\s+$/g, '');
+        if (!q) return raw;
+
+        var out = [];
+        for (var i = 0; i < raw.length; i++) {
+          if (raw[i].name.toLowerCase().indexOf(q) !== -1 || (raw[i].group || '').toLowerCase().indexOf(q) !== -1) {
+            out.push(raw[i]);
+          }
+        }
+        return out;
+      }
+
+      function selectCategory(catId, forceReload) {
+        if (state.activeCat && state.activeCat !== catId) {
+          state.lastFocusedByCat[state.activeCat] = state.focusedIndex;
+        }
+        state.activeCat = catId;
+        state.verifyToken++;
+        var myToken = state.verifyToken;
+        verifyBar.className = 'verify-bar';
+        adjustLayoutHeight();
+        renderTabs();
+
+        var cat = getCategoryById(catId);
+        catTitle.innerHTML = escapeHtml(cat.name);
+
+        function restoreFocusForCat() {
+          var list = getFilteredChannels(catId);
+          if (state.currentChannel && state.currentCat === catId) {
+            for (var i = 0; i < list.length; i++) {
+              if (list[i].url === state.currentChannel.url) {
+                state.focusedIndex = i;
+                state.lastFocusedByCat[catId] = i;
+                return;
+              }
+            }
+          }
+          if (typeof state.lastFocusedByCat[catId] === 'number' && list.length > 0) {
+            state.focusedIndex = Math.min(Math.max(0, state.lastFocusedByCat[catId]), list.length - 1);
+          } else {
+            state.focusedIndex = 0;
+          }
+        }
+
+        if (catId === 'fav' || catId === 'custom') {
+          restoreFocusForCat();
+          renderChannelList();
+          return;
+        }
+
+        if (!forceReload && state.cache[catId] && state.cache[catId].length > 0) {
+          restoreFocusForCat();
+          renderChannelList();
+          return;
+        }
+
+        if (!forceReload) {
+          var savedStable = loadVerifiedCache(catId);
+          if (savedStable && savedStable.length > 0) {
+            state.cache[catId] = savedStable;
+            restoreFocusForCat();
+            renderChannelList();
+            return;
+          }
+        }
+
+        state.focusedIndex = 0;
+        catCount.innerHTML = '...';
+        channelList.innerHTML = '<div class="empty-msg">Verificando canales estables de ' + escapeHtml(cat.name) + ' (solo señales activas)...</div>';
+
+        xhrGet(cat.url, function (text) {
+          if (state.verifyToken !== myToken) return;
+          var parsed = parseM3U(text, 260);
+          if (parsed.length === 0 && catId === 'pe') {
+            parsed = FALLBACK_PE.slice();
+          }
+          verifyChannelsBatch(catId, parsed, myToken);
+        }, function () {
+          if (state.verifyToken !== myToken) return;
+          if (catId === 'pe') {
+            verifyChannelsBatch(catId, FALLBACK_PE.slice(), myToken);
+          } else {
+            state.cache[catId] = [];
+            renderChannelList();
+          }
+        }, 10000);
+      }
+
+      /* ================= LISTA VERTICAL ÚNICA (CON SCROLL HASTA EL FINAL) ================= */
+      function renderChannelList() {
+        var list = getFilteredChannels(state.activeCat);
+        catCount.innerHTML = '' + list.length;
+
+        if (list.length === 0) {
+          var msg = state.activeCat === 'fav'
+            ? 'Aún no tienes canales favoritos. Presiona la estrella en cualquier canal.'
+            : (state.activeCat === 'custom'
+              ? 'No tienes canales propios. Usa el botón + M3U arriba a la derecha.'
+              : 'No se encontraron señales OK en este momento.');
+          channelList.innerHTML = '<div class="empty-msg">' + msg + '</div>';
+          return;
+        }
+
+        if (state.focusedIndex >= list.length) state.focusedIndex = list.length - 1;
+        if (state.focusedIndex < 0) state.focusedIndex = 0;
+
+        var html = '';
+        for (var i = 0; i < list.length; i++) {
+          var ch = list[i];
+          var isPlaying = state.currentChannel && state.currentChannel.url === ch.url;
+          var cls = 'ch-row';
+          if (isPlaying) cls += ' playing';
+          if (i === state.focusedIndex) cls += ' focused';
+          var starCls = isFav(ch.url) ? 'ch-star active' : 'ch-star';
+          var okText = ch.pingMs ? ('Señal OK &bull; ' + ch.pingMs + 'ms') : 'Señal OK';
+          var qualLabel = ch.hasHigher ? 'Inicio 260p &rarr; Auto' : 'Inicio 260p';
+          var qualText = '<span class="ch-qual-tag">' + qualLabel + '</span>';
+
+          html += '<div class="' + cls + '" data-idx="' + i + '">' +
+            '<div class="ch-num-cell"><span class="ch-num">' + pad2(i + 1) + '</span></div>' +
+            '<div class="ch-info-cell">' +
+              '<div class="ch-name">' + escapeHtml(ch.name) + '</div>' +
+              '<div class="ch-meta">' + escapeHtml(ch.group || 'General') + ' &bull; <span class="ch-live-dot">&#9679; ' + okText + '</span>' + qualText + '</div>' +
+            '</div>' +
+            '<div class="ch-fav-cell"><button type="button" class="' + starCls + '" data-fav-idx="' + i + '">&#9733;</button></div>' +
+          '</div>';
+        }
+        channelList.innerHTML = html;
+
+        var rows = channelList.getElementsByClassName('ch-row');
+        for (var r = 0; r < rows.length; r++) {
+          (function (row) {
+            var starBtn = row.querySelector ? row.querySelector('.ch-star') : row.getElementsByTagName('button')[0];
+            if (starBtn) {
+              starBtn.onclick = function (ev) {
+                if (ev && ev.stopPropagation) ev.stopPropagation();
+                var fi = parseInt(starBtn.getAttribute('data-fav-idx'), 10);
+                var flist = getFilteredChannels(state.activeCat);
+                if (flist[fi]) toggleFav(flist[fi]);
+              };
+            }
+            row.onclick = function (ev) {
+              var target = ev.target || ev.srcElement;
+              if (target && target.getAttribute && target.getAttribute('data-fav-idx') !== null) {
+                return;
+              }
+              var idx = parseInt(row.getAttribute('data-idx'), 10);
+              handleSelectRow(idx);
+            };
+          })(rows[r]);
+        }
+
+        scrollFocusedRowIntoView(true);
+        setTimeout(function () {
+          scrollFocusedRowIntoView(true);
+        }, 50);
+      }
+
+      function updateFocusedRowVisual() {
+        state.lastFocusedByCat[state.activeCat] = state.focusedIndex;
+        var rows = channelList.getElementsByClassName('ch-row');
+        for (var i = 0; i < rows.length; i++) {
+          var idx = parseInt(rows[i].getAttribute('data-idx'), 10);
+          var hasPlaying = rows[i].className.indexOf('playing') !== -1;
+          var cls = 'ch-row';
+          if (hasPlaying) cls += ' playing';
+          if (idx === state.focusedIndex) cls += ' focused';
+          rows[i].className = cls;
+        }
+        scrollFocusedRowIntoView(false);
+      }
+
+      /* Scroll preciso en ES5 para que baje por TODOS los canales sin trabarse */
+      function scrollFocusedRowIntoView(centerIt) {
+        if (window.innerWidth <= 920) return;
+        var rows = channelList.getElementsByClassName('ch-row');
+        var target = rows[state.focusedIndex];
+        if (!target) return;
+
+        var listTop = channelList.scrollTop;
+        var listHeight = channelList.clientHeight;
+        var rowTop = target.offsetTop;
+        var rowBottom = rowTop + target.offsetHeight;
+
+        if (centerIt && listHeight > 0) {
+          channelList.scrollTop = Math.max(0, rowTop - Math.floor(listHeight / 2) + Math.floor(target.offsetHeight / 2));
+        } else if (rowTop < listTop + 8) {
+          channelList.scrollTop = Math.max(0, rowTop - 8);
+        } else if (rowBottom > listTop + listHeight - 8) {
+          channelList.scrollTop = rowBottom - listHeight + 8;
+        }
+      }
+
+      function handleSelectRow(idx) {
+        var list = getFilteredChannels(state.activeCat);
+        var ch = list[idx];
+        if (!ch) return;
+
+        state.focusedIndex = idx;
+        updateFocusedRowVisual();
+
+        /* Si ya está reproduciendo este mismo canal, 2do OK entra directo a Pantalla Completa */
+        if (state.currentChannel && state.currentChannel.url === ch.url && !state.isFullscreen) {
+          enterFullscreen();
+          return;
+        }
+        playChannel(ch, idx, state.activeCat);
+      }
+
+      /* ================= REPRODUCCIÓN NATIVA LG UJ620 + HLS.JS (INICIO ~260p) ================= */
+      function destroyHls() {
+        if (state.adaptTimer) {
+          clearTimeout(state.adaptTimer);
+          state.adaptTimer = null;
+        }
+        if (state.hlsInstance) {
+          try {
+            state.hlsInstance.destroy();
+          } catch (e) {}
+          state.hlsInstance = null;
+        }
+      }
+
+      function scheduleAdaptiveUpgrade() {
+        if (state.adaptTimer) {
+          clearTimeout(state.adaptTimer);
+          state.adaptTimer = null;
+        }
+        var ch = state.currentChannel;
+        if (!ch) return;
+
+        /* En hls.js: tras 3.5s fluidos en 260p, desbloquea ABR para subir según capacidad */
+        if (state.hlsInstance) {
+          state.adaptTimer = setTimeout(function () {
+            if (!state.hlsInstance || !state.currentChannel || state.currentChannel.url !== ch.url) return;
+            try {
+              state.hlsInstance.currentLevel = -1;
+              state.hlsInstance.nextLevel = -1;
+              pfStatus.innerHTML = 'Señal OK &bull; Adaptando calidad...';
+            } catch (e) {}
+          }, 3500);
+          return;
+        }
+
+        /* En reproductor nativo LG UJ620: tras 4.5s estables en 260p, pasa a master adaptativo si tiene mayor resolución */
+        if (ch.hasHigher && ch.lowResUrl && ch.lowResUrl !== ch.url && !state.lockedLowRes && !state.upgradingAbr) {
+          state.adaptTimer = setTimeout(function () {
+            if (!state.currentChannel || state.currentChannel.url !== ch.url || state.lockedLowRes) return;
+            state.upgradingAbr = true;
+            pfStatus.innerHTML = 'Señal OK &bull; Adaptando a ' + (ch.maxQuality || 720) + 'p...';
+            playNativeFallback(ch.url);
+
+            /* Vigilancia anti-cuelgue: si la pista alta tarda más de 4s en responder, vuelve a 260p fijo */
+            state.adaptTimer = setTimeout(function () {
+              if (state.upgradingAbr && state.currentChannel && state.currentChannel.url === ch.url) {
+                state.upgradingAbr = false;
+                state.lockedLowRes = true;
+                pfStatus.innerHTML = 'Señal OK &bull; 260p estable';
+                playNativeFallback(ch.lowResUrl);
+              }
+            }, 4000);
+          }, 4500);
+        }
+      }
+
+      function playChannel(channel, idx, catId) {
+        if (!channel || !channel.url) return;
+
+        if (state.errorSkipTimer) {
+          clearTimeout(state.errorSkipTimer);
+          state.errorSkipTimer = null;
+        }
+        if (state.adaptTimer) {
+          clearTimeout(state.adaptTimer);
+          state.adaptTimer = null;
+        }
+
+        state.currentChannel = channel;
+        state.currentIndex = idx;
+        state.currentCat = catId || state.activeCat;
+        state.lastFocusedByCat[state.currentCat] = idx;
+        state.retryCount = 0;
+        state.lockedLowRes = false;
+        state.upgradingAbr = false;
+
+        /* Si un canal se queda pegado en "Cargando video..." más de 6.5s, salta solo al siguiente */
+        state.errorSkipTimer = setTimeout(function () {
+          if (!state.currentChannel || state.currentChannel.url !== channel.url) return;
+          if (playerLoader.style.display !== 'none') {
+            handlePlaybackFailure(true);
+          }
+        }, 6500);
+
+        playerIdle.style.display = 'none';
+        playerLoader.style.display = 'block';
+        loaderTitle.innerHTML = 'Sintonizando ' + pad2(idx + 1) + ' - ' + escapeHtml(channel.name);
+        loaderSub.innerHTML = 'Iniciando en 260p (Señal OK) y adaptando...';
+
+        pfBadge.innerHTML = pad2(idx + 1);
+        pfStatus.innerHTML = 'Señal OK &bull; Inicio 260p';
+        pfTitle.innerHTML = escapeHtml(channel.name);
+        pfSub.innerHTML = escapeHtml(channel.group || 'General');
+        hudNum.innerHTML = pad2(idx + 1);
+        hudName.innerHTML = escapeHtml(channel.name);
+        updateFavButtonVisual();
+        renderChannelList();
+
+        if (state.isFullscreen) {
+          showHudTemporarily();
+        }
+
+        destroyHls();
+        try {
+          videoEl.pause();
+          videoEl.removeAttribute('src');
+          videoEl.load();
+        } catch (e) {}
+
+        var useNative = isWebOS() || (videoEl.canPlayType && videoEl.canPlayType('application/vnd.apple.mpegurl') !== '');
+
+        if (!useNative && typeof window.Hls !== 'undefined' && window.Hls.isSupported()) {
+          try {
+            var hls = new window.Hls({
+              enableWorker: false,
+              lowLatencyMode: false,
+              startLevel: 0,
+              capLevelToPlayerSize: false,
+              maxBufferLength: 22,
+              abrEwmaDefaultEstimate: 350000,
+              manifestLoadingTimeOut: 10000,
+              fragLoadingTimeOut: 12000
+            });
+            state.hlsInstance = hls;
+            hls.loadSource(channel.url);
+            hls.attachMedia(videoEl);
+            hls.on(window.Hls.Events.MANIFEST_PARSED, function (ev, data) {
+              var levels = (data && data.levels) ? data.levels : (hls.levels || []);
+              if (levels && levels.length > 0) {
+                var bestIdx = 0;
+                var bestDiff = 999999;
+                for (var i = 0; i < levels.length; i++) {
+                  var h = levels[i].height || 0;
+                  var diff = h > 0 ? Math.abs(h - 260) : (500 + i * 50);
+                  if (h > 360) diff += 200;
+                  if (diff < bestDiff) {
+                    bestDiff = diff;
+                    bestIdx = i;
+                  }
+                }
+                hls.startLevel = bestIdx;
+                hls.currentLevel = bestIdx;
+                hls.loadLevel = bestIdx;
+                pfStatus.innerHTML = 'Señal OK &bull; Inicio 260p';
+              }
+              var p = videoEl.play();
+              if (p && typeof p.catch === 'function') p.catch(function () {});
+            });
+            hls.on(window.Hls.Events.LEVEL_SWITCHED, function (ev, data) {
+              if (!hls.levels || !data) return;
+              var lvl = hls.levels[data.level];
+              if (lvl && lvl.height) {
+                pfStatus.innerHTML = 'Señal OK &bull; ' + (lvl.height <= 300 ? '260p' : (lvl.height + 'p Auto'));
+              }
+            });
+            hls.on(window.Hls.Events.ERROR, function (ev, data) {
+              if (data && data.fatal) {
+                if (data.type === window.Hls.ErrorTypes.NETWORK_ERROR && state.retryCount < 1) {
+                  state.retryCount++;
+                  hls.startLoad();
+                  return;
+                }
+                destroyHls();
+                playNativeFallback(channel.lowResUrl || channel.url);
+              }
+            });
+            return;
+          } catch (e) {
+            destroyHls();
+          }
+        }
+
+        /* En LG UJ620 (reproductor nativo): arranca siempre primero en 260p para evitar cuelgues */
+        if (channel.lowResUrl && channel.lowResUrl !== channel.url) {
+          playNativeFallback(channel.lowResUrl);
+        } else {
+          playNativeFallback(channel.url);
+        }
+      }
+
+      function playNativeFallback(url) {
+        try {
+          videoEl.src = url;
+          videoEl.load();
+          var p = videoEl.play();
+          if (p && typeof p.catch === 'function') p.catch(function () {});
+        } catch (e) {
+          handlePlaybackFailure(false);
+        }
+      }
+
+      function handlePlaybackFailure(autoAdvance) {
+        if (!state.currentChannel) return;
+
+        if (state.errorSkipTimer) {
+          clearTimeout(state.errorSkipTimer);
+          state.errorSkipTimer = null;
+        }
+
+        /* Si falló al intentar subir a calidad alta, vuelve de inmediato a 260p estable */
+        if (state.upgradingAbr && state.currentChannel.lowResUrl) {
+          state.upgradingAbr = false;
+          state.lockedLowRes = true;
+          pfStatus.innerHTML = 'Señal OK &bull; 260p estable';
+          playNativeFallback(state.currentChannel.lowResUrl);
+          return;
+        }
+
+        /* Reintenta 1 vez silenciosamente con la URL principal antes de descartar */
+        if (!autoAdvance && !state.retryCount) {
+          state.retryCount = 1;
+          loaderSub.innerHTML = 'Reconectando señal...';
+          playNativeFallback(state.currentChannel.url);
+          return;
+        }
+
+        var failedUrl = state.currentChannel.url;
+        var catId = state.currentCat || state.activeCat;
+        var prevIdx = state.currentIndex;
+
+        /* Retira el canal bloqueado/caído y actualiza la caché estable */
+        if (catId !== 'fav' && catId !== 'custom' && state.cache[catId]) {
+          var arr = state.cache[catId];
+          for (var i = 0; i < arr.length; i++) {
+            if (arr[i].url === failedUrl) {
+              arr.splice(i, 1);
+              break;
+            }
+          }
+          saveVerifiedCache(catId, arr);
+          renderChannelList();
+        }
+
+        /* Si se quedó colgado cargando, pasa automáticamente al siguiente canal funcional */
+        var remaining = getFilteredChannels(catId);
+        if (autoAdvance && remaining.length > 0) {
+          var nextIdx = Math.min(Math.max(0, prevIdx), remaining.length - 1);
+          state.focusedIndex = nextIdx;
+          showToast('Canal bloqueado, pasando al siguiente...');
+          playChannel(remaining[nextIdx], nextIdx, catId);
+          return;
+        }
+
+        showToast('Canal fuera de línea, elige otro o presiona ▼');
+        playerLoader.style.display = 'block';
+        loaderTitle.innerHTML = 'Canal sin señal temporalmente';
+        loaderSub.innerHTML = 'Usa ▲ ▼ en tu control para cambiar de canal.';
+      }
+
+      /* Fuerza al motor de video de LG webOS 3.5 a actualizar el rectángulo de imagen en inicio */
+      function syncVideoPlane() {
+        try {
+          videoEl.style.opacity = '0.999';
+          setTimeout(function () {
+            videoEl.style.opacity = '1';
+          }, 40);
+        } catch (e) {}
+      }
+
+      videoEl.addEventListener('playing', function () {
+        if (state.errorSkipTimer) {
+          clearTimeout(state.errorSkipTimer);
+          state.errorSkipTimer = null;
+        }
+        playerLoader.style.display = 'none';
+        syncVideoPlane();
+        if (state.upgradingAbr) {
+          state.upgradingAbr = false;
+          if (state.adaptTimer) {
+            clearTimeout(state.adaptTimer);
+            state.adaptTimer = null;
+          }
+          var maxQ = (state.currentChannel && state.currentChannel.maxQuality) ? state.currentChannel.maxQuality : 720;
+          pfStatus.innerHTML = 'Señal OK &bull; Adaptado (' + maxQ + 'p Auto)';
+          return;
+        }
+        scheduleAdaptiveUpgrade();
+      });
+
+      videoEl.addEventListener('canplay', function () {
+        playerLoader.style.display = 'none';
+        syncVideoPlane();
+      });
+
+      videoEl.addEventListener('canplay', function () {
+        if (state.errorSkipTimer) {
+          clearTimeout(state.errorSkipTimer);
+          state.errorSkipTimer = null;
+        }
+        playerLoader.style.display = 'none';
+        syncVideoPlane();
+      });
+
+      videoEl.addEventListener('waiting', function () {
+        if (state.currentChannel) {
+          loaderSub.innerHTML = 'Cargando video...';
+        }
+      });
+
+      videoEl.addEventListener('error', function () {
+        if (state.currentChannel) {
+          handlePlaybackFailure(false);
+        }
+      });
+
+      videoEl.addEventListener('error', function () {
+        if (state.currentChannel) {
+          handlePlaybackFailure();
+        }
+      });
+
+      /* ================= PANTALLA COMPLETA REAL + BOTÓN BACK PARA LG UJ620 ================= */
+      function showHudTemporarily() {
+        if (!state.isFullscreen) return;
+        hudLayer.className = 'hud-layer visible';
+        if (state.hudTimer) clearTimeout(state.hudTimer);
+        state.hudTimer = setTimeout(function () {
+          hudLayer.className = 'hud-layer';
+        }, 4000);
+      }
+
+      function enterFullscreen() {
+        if (!state.currentChannel) {
+          var list = getFilteredChannels(state.activeCat);
+          if (list.length > 0) {
+            playChannel(list[state.focusedIndex] || list[0], state.focusedIndex || 0, state.activeCat);
+          } else {
+            showToast('Primero elige un canal');
+            return;
+          }
+        }
+
+        state.isFullscreen = true;
+        playerShell.style.height = '';
+        if (mainLayout) mainLayout.style.height = '';
+        document.body.className = 'tv-fullscreen';
+
+        setHashSafe('#tv');
+        showHudTemporarily();
+
+        if (!isWebOS()) {
+          try {
+            if (playerShell.requestFullscreen) {
+              var req = playerShell.requestFullscreen();
+              if (req && typeof req.catch === 'function') {
+                req.then(function () {
+                  if (window.innerWidth <= 920 && screen.orientation && screen.orientation.lock) {
+                    screen.orientation.lock('landscape').catch(function () {});
+                  }
+                }).catch(function () {});
+              }
+            } else if (playerShell.webkitRequestFullscreen) {
+              playerShell.webkitRequestFullscreen();
+            }
+          } catch (e) {}
+        }
+      }
+
+      function exitFullscreen(fromHistory) {
+        if (!state.isFullscreen) return;
+        state.isFullscreen = false;
+        document.body.className = '';
+        hudLayer.className = 'hud-layer';
+        if (state.hudTimer) clearTimeout(state.hudTimer);
+
+        try {
+          if (screen.orientation && screen.orientation.unlock) {
+            screen.orientation.unlock();
+          }
+        } catch (e) {}
+
+        if (!fromHistory && window.location.hash === '#tv') {
+          try {
+            window.history.back();
+          } catch (e) {
+            setHashSafe('#inicio');
+          }
+        }
+
+        try {
+          if (document.fullscreenElement && document.exitFullscreen) {
+            var ex = document.exitFullscreen();
+            if (ex && typeof ex.catch === 'function') ex.catch(function () {});
+          } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+            document.webkitExitFullscreen();
+          }
+        } catch (e) {}
+
+        adjustLayoutHeight();
+        syncVideoPlane();
+        setTimeout(updateFocusedRowVisual, 60);
+      }
+
+      window.addEventListener('hashchange', function () {
+        if (state.isFullscreen && window.location.hash !== '#tv') {
+          exitFullscreen(true);
+        }
+      });
+
+      window.addEventListener('popstate', function () {
+        if (state.isFullscreen && window.location.hash !== '#tv') {
+          exitFullscreen(true);
+        }
+      });
+
+      document.addEventListener('fullscreenchange', function () {
+        if (!document.fullscreenElement && state.isFullscreen && !isWebOS()) {
+          exitFullscreen(false);
+        }
+      });
+
+      /* ================= AJUSTE PRECISO AL 100% DE LA PANTALLA EN TV LG ================= */
+      function adjustLayoutHeight() {
+        if (state.isFullscreen) return;
+
+        if (window.innerWidth <= 920) {
+          if (mainLayout) mainLayout.style.height = '';
+          if (channelsPanel) channelsPanel.style.height = '';
+          playerShell.style.height = '';
+          channelList.style.height = '';
+          return;
+        }
+
+        var winH = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0) || 720;
+        var headerBottom = appHeader ? Math.ceil(appHeader.getBoundingClientRect().bottom) : 96;
+        var footerH = playerFooter ? Math.ceil(playerFooter.getBoundingClientRect().height) : 70;
+        var chHeaderH = channelsHeader ? Math.ceil(channelsHeader.getBoundingClientRect().height) : 52;
+        var verifyH = (verifyBar && verifyBar.className.indexOf('active') !== -1) ? Math.ceil(verifyBar.getBoundingClientRect().height) : 0;
+
+        var layoutH = winH - headerBottom;
+        var availH = layoutH - 18;
+        var playerH = availH - footerH - 8;
+        var listH = availH - chHeaderH - verifyH - 2;
+
+        if (mainLayout && layoutH > 200) mainLayout.style.height = layoutH + 'px';
+        if (channelsPanel && availH > 200) channelsPanel.style.height = availH + 'px';
+        if (playerH > 200) playerShell.style.height = playerH + 'px';
+        if (listH > 200) channelList.style.height = listH + 'px';
+      }
+
+      /* ================= ZAPPING Y CONTROL REMOTO LG MAGIC REMOTE ================= */
+      function zapRelative(delta) {
+        var list = getFilteredChannels(state.currentCat || state.activeCat);
+        if (!list.length) return;
+        var base = state.currentIndex >= 0 ? state.currentIndex : state.focusedIndex;
+        var next = (base + delta + list.length) % list.length;
+        state.focusedIndex = next;
+        playChannel(list[next], next, state.currentCat || state.activeCat);
+      }
+
+      function handleNumberKey(digit) {
+        state.zapBuffer += digit;
+        if (state.zapBuffer.length > 3) {
+          state.zapBuffer = state.zapBuffer.slice(-3);
+        }
+        zapOsd.innerHTML = state.zapBuffer;
+        zapOsd.className = 'zap-osd show';
+
+        if (state.zapTimer) clearTimeout(state.zapTimer);
+        state.zapTimer = setTimeout(function () {
+          var num = parseInt(state.zapBuffer, 10);
+          state.zapBuffer = '';
+          zapOsd.className = 'zap-osd';
+          var list = getFilteredChannels(state.activeCat);
+          if (num >= 1 && num <= list.length) {
+            state.focusedIndex = num - 1;
+            playChannel(list[num - 1], num - 1, state.activeCat);
+          } else {
+            showToast('Canal ' + num + ' no existe en esta lista');
+          }
+        }, 1200);
+      }
+
+      function stepCategory(delta) {
+        var idx = 0;
+        for (var i = 0; i < CATEGORIES.length; i++) {
+          if (CATEGORIES[i].id === state.activeCat) {
+            idx = i;
+            break;
+          }
+        }
+        var next = (idx + delta + CATEGORIES.length) % CATEGORIES.length;
+        selectCategory(CATEGORIES[next].id);
+      }
+
+      document.addEventListener('keydown', function (e) {
+        var tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+        var code = e.keyCode || e.which;
+
+        if (m3uModal.className.indexOf('open') !== -1) {
+          if (code === 461 || code === 27 || code === 8) {
+            e.preventDefault();
+            m3uModal.className = 'modal-backdrop';
+          }
+          return;
+        }
+
+        if (code >= 48 && code <= 57) {
+          e.preventDefault();
+          handleNumberKey(String(code - 48));
+          return;
+        }
+
+        /* Botón BACK (461 en LG webOS, 27 Esc, 8 Backspace) */
+        if (code === 461 || code === 27 || code === 8) {
+          if (state.isFullscreen) {
+            e.preventDefault();
+            e.stopPropagation();
+            exitFullscreen(false);
+            return;
+          }
+          return;
+        }
+
+        /* Botón VERDE (404): alternar Pantalla Completa */
+        if (code === 404) {
+          e.preventDefault();
+          if (state.isFullscreen) exitFullscreen(false);
+          else enterFullscreen();
+          return;
+        }
+
+        /* Botón AMARILLO (405) o ROJO (403): Favorito (en inicio marca el canal enfocado; en pantalla completa el actual) */
+        if (code === 405 || code === 403) {
+          e.preventDefault();
+          if (state.isFullscreen) {
+            if (state.currentChannel) toggleFav(state.currentChannel);
+          } else {
+            var favCandidates = getFilteredChannels(state.activeCat);
+            var targetFav = favCandidates[state.focusedIndex] || state.currentChannel;
+            if (targetFav) toggleFav(targetFav);
+          }
+          return;
+        }
+
+        /* Botón AZUL (406): Actualizar señales */
+        if (code === 406) {
+          e.preventDefault();
+          selectCategory(state.activeCat, true);
+          showToast('Actualizando señales OK...');
+          return;
+        }
+
+        /* P▲ / P▼ (CH+ / CH-) */
+        if (code === 33 || code === 427) {
+          e.preventDefault();
+          zapRelative(-1);
+          return;
+        }
+        if (code === 34 || code === 428) {
+          e.preventDefault();
+          zapRelative(1);
+          return;
+        }
+
+        /* EN PANTALLA COMPLETA */
+        if (state.isFullscreen) {
+          if (code === 38) {
+            e.preventDefault();
+            zapRelative(-1);
+          } else if (code === 40) {
+            e.preventDefault();
+            zapRelative(1);
+          } else if (code === 37 || code === 458) {
+            e.preventDefault();
+            exitFullscreen(false);
+          } else if (code === 13) {
+            e.preventDefault();
+            if (hudLayer.className.indexOf('visible') !== -1) {
+              exitFullscreen(false);
+            } else {
+              showHudTemporarily();
+            }
+          }
+          return;
+        }
+
+        /* EN PANTALLA DE INICIO */
+        var list = getFilteredChannels(state.activeCat);
+        if (code === 37) {
+          e.preventDefault();
+          stepCategory(-1);
+        } else if (code === 39) {
+          e.preventDefault();
+          stepCategory(1);
+        } else if (code === 38) {
+          e.preventDefault();
+          if (list.length > 0) {
+            state.focusedIndex = (state.focusedIndex - 1 + list.length) % list.length;
+            updateFocusedRowVisual();
+          }
+        } else if (code === 40) {
+          e.preventDefault();
+          if (list.length > 0) {
+            state.focusedIndex = (state.focusedIndex + 1) % list.length;
+            updateFocusedRowVisual();
+          }
+        } else if (code === 13) {
+          e.preventDefault();
+          if (list.length > 0) {
+            handleSelectRow(state.focusedIndex);
+          }
+        }
+      }, true);
+
+      /* ================= EVENTOS DE BOTONES Y MODAL M3U ================= */
+      btnFullscreen.onclick = function () {
+        if (state.isFullscreen) exitFullscreen(false);
+        else enterFullscreen();
+      };
+
+      hudExitBtn.onclick = function () {
+        exitFullscreen(false);
+      };
+
+      playerShell.onclick = function () {
+        if (state.isFullscreen) {
+          if (hudLayer.className.indexOf('visible') !== -1) {
+            hudLayer.className = 'hud-layer';
+          } else {
+            showHudTemporarily();
+          }
+        }
+      };
+
+      /* Gestos táctiles en celular: deslizar arriba/abajo para cambiar canal en pantalla completa */
+      var touchStartY = 0;
+      var touchStartX = 0;
+      playerShell.addEventListener('touchstart', function (e) {
+        if (!e.touches || !e.touches.length) return;
+        touchStartY = e.touches[0].clientY;
+        touchStartX = e.touches[0].clientX;
+      }, false);
+
+      playerShell.addEventListener('touchend', function (e) {
+        if (!state.isFullscreen || !e.changedTouches || !e.changedTouches.length) return;
+        var dy = e.changedTouches[0].clientY - touchStartY;
+        var dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dy) > 55 && Math.abs(dy) > Math.abs(dx)) {
+          if (dy < 0) {
+            zapRelative(1);
+          } else {
+            zapRelative(-1);
+          }
+        }
+      }, false);
+
+      btnFavCurrent.onclick = function () {
+        if (state.currentChannel) {
+          toggleFav(state.currentChannel);
+        } else {
+          showToast('Primero reproduce un canal');
+        }
+      };
+
+      btnRefresh.onclick = function () {
+        selectCategory(state.activeCat, true);
+        showToast('Verificando señales OK...');
+      };
+
+      btnRestore.onclick = function () {
+        searchInput.value = '';
+        state.focusedIndex = 0;
+        renderChannelList();
+        showToast('Lista restaurada');
+      };
+
+      searchInput.oninput = function () {
+        state.focusedIndex = 0;
+        renderChannelList();
+      };
+
+      openM3uBtn.onclick = function () {
+        m3uNameInput.value = '';
+        m3uUrlInput.value = '';
+        m3uModal.className = 'modal-backdrop open';
+        m3uUrlInput.focus();
+      };
+
+      btnCancelM3u.onclick = function () {
+        m3uModal.className = 'modal-backdrop';
+      };
+
+      btnSaveM3u.onclick = function () {
+        var url = (m3uUrlInput.value || '').replace(/^\s+|\s+$/g, '');
+        var name = (m3uNameInput.value || '').replace(/^\s+|\s+$/g, '');
+        if (!url || (url.indexOf('http://') !== 0 && url.indexOf('https://') !== 0)) {
+          showToast('Ingresa una URL válida (http:// o https://)');
+          return;
+        }
+        m3uModal.className = 'modal-backdrop';
+
+        if (url.indexOf('.m3u8') !== -1) {
+          state.customChannels.push({
+            name: name || ('Mi Canal ' + (state.customChannels.length + 1)),
+            url: url,
+            lowResUrl: url,
+            startQuality: '260p',
+            group: 'Propio'
+          });
+          saveStorage();
+          selectCategory('custom');
+          showToast('Canal agregado a Propios');
+        } else {
+          showToast('Importando lista M3U...');
+          xhrGet(url, function (text) {
+            var imported = parseM3U(text, 250);
+            if (imported.length > 0) {
+              for (var i = 0; i < imported.length; i++) {
+                state.customChannels.push(imported[i]);
+              }
+              saveStorage();
+              selectCategory('custom');
+              showToast('Se agregaron ' + imported.length + ' canales');
+            } else {
+              state.customChannels.push({
+                name: name || ('Mi Canal ' + (state.customChannels.length + 1)),
+                url: url,
+                lowResUrl: url,
+                startQuality: '260p',
+                group: 'Propio'
+              });
+              saveStorage();
+              selectCategory('custom');
+              showToast('Enlace guardado en Propios');
+            }
+          }, function () {
+            showToast('No se pudo leer la lista M3U');
+          }, 10000);
+        }
+      };
+
+      window.addEventListener('resize', adjustLayoutHeight);
+
+      /* ================= INICIO DE LA APLICACIÓN ================= */
+      window.onload = function () {
+        setHashSafe('#inicio');
+        loadStorage();
+        renderTabs();
+        adjustLayoutHeight();
+        selectCategory('pe');
+        setTimeout(adjustLayoutHeight, 120);
+        setTimeout(adjustLayoutHeight, 500);
+        setTimeout(adjustLayoutHeight, 1200);
+      };
+    })();
+  </script>
+</body>
+</html>
