@@ -305,7 +305,7 @@
       color: #93c5fd;
     }
 
-    /* ================= HUD FLOTANTE EN PANTALLA COMPLETA ================= */
+    /* ================= HUD FLOTANTE EN PANTALLA COMPLETA (SIN FONDOS, SOLO ÍCONOS Y TEXTO) ================= */
     .hud-layer {
       position: absolute;
       top: 0;
@@ -323,68 +323,57 @@
 
     .hud-top {
       position: absolute;
-      top: 16px;
-      left: 18px;
-      right: 18px;
+      top: 14px;
+      left: 16px;
+      right: 16px;
     }
 
     .hud-pill {
       display: inline-block;
-      background-color: rgba(15, 23, 42, 0.88);
-      border: 1px solid #334155;
+      background: transparent !important;
+      border: none !important;
       color: #ffffff;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 22px;
+      padding: 2px 4px;
+      font-size: 19px;
       font-weight: bold;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98), 0 0 3px #000000;
     }
 
     .hud-num {
       color: #60a5fa;
-      margin-right: 8px;
+      margin-right: 7px;
     }
 
     .hud-bottom {
       position: absolute;
-      bottom: 18px;
-      left: 18px;
-      right: 18px;
-      background-color: rgba(15, 23, 42, 0.88);
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px 18px;
-      color: #e2e8f0;
-      font-size: 18px;
+      bottom: 14px;
+      left: 10px;
+      right: 10px;
+      background: transparent !important;
+      border: none !important;
+      padding: 2px 4px;
+      color: #ffffff;
+      font-size: 15px;
+      text-align: center;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98), 0 0 3px #000000;
       pointer-events: auto;
     }
 
     .hud-key {
       display: inline-block;
-      background-color: #1e293b;
-      border: 1px solid #475569;
+      background: transparent !important;
+      border: none !important;
       color: #facc15;
-      padding: 3px 9px;
-      border-radius: 6px;
+      padding: 2px 4px;
       font-weight: bold;
-      margin-right: 5px;
-      font-size: 16px;
+      margin-right: 3px;
+      font-size: 15px;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98);
     }
 
     .hud-sep {
-      margin: 0 10px;
-      color: #475569;
-    }
-
-    .hud-exit-btn {
-      float: right;
-      background-color: #2563eb;
-      color: #ffffff;
-      border: none;
-      border-radius: 7px;
-      padding: 7px 15px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
+      margin: 0 8px;
+      color: rgba(255, 255, 255, 0.7);
     }
 
     /* ================= GESTOS DE BRILLO / VOLUMEN Y BOTONES TÁCTILES EN PANTALLA COMPLETA ================= */
@@ -393,17 +382,17 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 190px;
-      margin-left: -95px;
-      margin-top: -42px;
-      background-color: rgba(15, 23, 42, 0.92);
-      border: 1px solid #38bdf8;
-      border-radius: 12px;
-      padding: 12px 14px;
+      width: 170px;
+      margin-left: -85px;
+      margin-top: -36px;
+      background: transparent !important;
+      border: none !important;
+      padding: 8px 10px;
       text-align: center;
       color: #ffffff;
       z-index: 25;
       pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98), 0 0 3px #000000;
     }
 
     .gesture-osd.show {
@@ -419,8 +408,8 @@
 
     .gesture-bar-bg {
       width: 100%;
-      height: 8px;
-      background-color: #1e293b;
+      height: 6px;
+      background-color: rgba(255, 255, 255, 0.28);
       border-radius: 6px;
       overflow: hidden;
       margin-bottom: 5px;
@@ -445,25 +434,31 @@
 
     .hud-mini-btn {
       display: inline-block;
-      background-color: rgba(15, 23, 42, 0.9);
-      border: 1px solid #475569;
+      background: transparent !important;
+      border: none !important;
       color: #ffffff;
-      padding: 9px 13px;
-      border-radius: 9px;
-      font-size: 14px;
+      padding: 8px 10px;
+      font-size: 16px;
       font-weight: bold;
-      margin-left: 6px;
+      margin: 0 3px;
       cursor: pointer;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.98), 0 0 3px #000000;
+    }
+
+    .hud-mini-btn.active-fit {
+      color: #38bdf8;
+      text-decoration: underline;
     }
 
     .hud-mini-btn.close-fs {
-      background-color: #dc2626;
-      border-color: #f87171;
+      color: #f87171;
+      font-size: 22px;
+      padding: 4px 10px;
     }
 
     .hud-mobile-controls {
       display: none;
-      margin-bottom: 8px;
+      margin-bottom: 2px;
       text-align: center;
     }
 
@@ -472,23 +467,9 @@
     }
 
     body.is-touch-device .hud-key,
-    body.is-touch-device .hud-sep {
+    body.is-touch-device .hud-sep,
+    body.is-touch-device .hud-tv-hint {
       display: none !important;
-    }
-
-    body.is-touch-device .hud-exit-btn {
-      float: none !important;
-      display: block !important;
-      width: 100% !important;
-      margin-top: 8px !important;
-      padding: 10px !important;
-      font-size: 14px !important;
-    }
-
-    .hud-mini-btn.active-fit {
-      background-color: #2563eb;
-      border-color: #60a5fa;
-      color: #ffffff;
     }
 
     /* ================= BARRA INFERIOR DEL REPRODUCTOR ================= */
@@ -1127,25 +1108,17 @@
       }
       .hud-pill {
         font-size: 16px;
-        padding: 8px 12px;
+        padding: 2px 4px;
       }
       .hud-bottom {
-        font-size: 13px;
-        padding: 10px 12px;
+        font-size: 14px;
+        padding: 2px 4px;
       }
-      .hud-key, .hud-sep {
+      .hud-key, .hud-sep, .hud-tv-hint {
         display: none;
       }
       .hud-mobile-controls {
         display: block;
-      }
-      .hud-exit-btn {
-        float: none;
-        display: block;
-        width: 100%;
-        margin-top: 8px;
-        padding: 10px;
-        font-size: 14px;
       }
       .toast-box {
         width: 86%;
@@ -1209,25 +1182,25 @@
               <span id="hudName">Canal en vivo</span>
             </div>
             <div class="hud-top-actions">
-              <button type="button" id="hudTopExitBtn" class="hud-mini-btn close-fs">&#10005; Salir</button>
+              <button type="button" id="hudTopExitBtn" class="hud-mini-btn close-fs" title="Salir">&#10005;</button>
             </div>
           </div>
           <div class="hud-bottom">
             <div class="hud-mobile-controls">
-              <button type="button" id="hudPrevBtn" class="hud-mini-btn">&#9664; Ant</button>
-              <button type="button" id="hudNextBtn" class="hud-mini-btn">Sig &#9654;</button>
+              <button type="button" id="hudPrevBtn" class="hud-mini-btn" title="Anterior">&#9664;</button>
               <button type="button" id="hudFitContainBtn" class="hud-mini-btn active-fit">Ajustar</button>
               <button type="button" id="hudFitCoverBtn" class="hud-mini-btn">Rellenar</button>
               <button type="button" id="hudFitFillBtn" class="hud-mini-btn">Expandir</button>
-              <button type="button" id="hudFavBtn" class="hud-mini-btn">&#9733; Fav</button>
+              <button type="button" id="hudFavBtn" class="hud-mini-btn" title="Favorito">&#9733;</button>
+              <button type="button" id="hudNextBtn" class="hud-mini-btn" title="Siguiente">&#9654;</button>
             </div>
-            <span class="hud-key">BACK</span> Volver al inicio
-            <span class="hud-sep">|</span>
-            <span class="hud-key">&#9650; &#9660; / P+-</span> Cambiar canal
-            <span class="hud-sep">|</span>
-            <span class="hud-key">0-9</span> Ir a canal
-            <span class="hud-mobile-tip" style="color:#93c5fd;font-weight:bold;display:block;text-align:center;">Izq: Brillo &#8597; &bull; Der: Volumen &#8597; &bull; Toca para controles</span>
-            <button type="button" id="hudExitBtn" class="hud-exit-btn">Volver al inicio</button>
+            <span class="hud-tv-hint">
+              <span class="hud-key">BACK</span> Salir
+              <span class="hud-sep">&bull;</span>
+              <span class="hud-key">&#9650;&#9660;</span> Canal
+              <span class="hud-sep">&bull;</span>
+              <span class="hud-key">0-9</span> N&uacute;mero
+            </span>
           </div>
         </div>
 
@@ -1364,7 +1337,6 @@
       var hudLayer = document.getElementById('hudLayer');
       var hudNum = document.getElementById('hudNum');
       var hudName = document.getElementById('hudName');
-      var hudExitBtn = document.getElementById('hudExitBtn');
       var hudTopExitBtn = document.getElementById('hudTopExitBtn');
       var hudFitContainBtn = document.getElementById('hudFitContainBtn');
       var hudFitCoverBtn = document.getElementById('hudFitCoverBtn');
@@ -1440,7 +1412,7 @@
         try {
           var xhr = new XMLHttpRequest();
           xhr.open('GET', url, true);
-          xhr.timeout = timeoutMs || 10000;
+          xhr.timeout = timeoutMs || 12000;
           xhr.onreadystatechange = function () {
             if (xhr.readyState === 4) {
               if (xhr.status >= 200 && xhr.status < 300 && xhr.responseText) {
@@ -1500,7 +1472,7 @@
         try {
           var xhr = new XMLHttpRequest();
           xhr.open('GET', segUrl, true);
-          xhr.timeout = 4200;
+          xhr.timeout = 5500;
           try {
             xhr.setRequestHeader('Range', 'bytes=0-1024');
           } catch (e) {}
@@ -1592,7 +1564,7 @@
         };
       }
 
-      /* Verifica señales en vivo en lotes paralelos para mostrar SOLO canales "Señal OK" */
+      /* Verifica señales en vivo en lotes paralelos hasta completar 150 canales estables */
       function verifyChannelsBatch(catId, rawList, token) {
         var total = rawList.length;
         var cursor = 0;
@@ -1667,7 +1639,6 @@
                 }
 
                 var lowVar = pickLowResVariantFromMaster(text, ch.url);
-                /* Si es master playlist, verificamos la pista ~260p y su primer segmento real de video */
                 if (lowVar && lowVar.url && lowVar.url !== ch.url) {
                   xhrGet(lowVar.url, function (subText) {
                     if (state.verifyToken !== token) {
@@ -1682,7 +1653,7 @@
                           return;
                         }
                         var ms2 = Math.max(10, new Date().getTime() - t0);
-                        if (ms2 <= 5000 && okList.length < MAX_STABLE_PER_CAT) {
+                        if (ms2 <= 7000 && okList.length < MAX_STABLE_PER_CAT) {
                           okList.push({
                             name: ch.name,
                             url: ch.url,
@@ -1704,9 +1675,8 @@
                     }
                   }, function () {
                     finishOne();
-                  }, 4000);
+                  }, 5500);
                 } else if (text.indexOf('#EXTINF') !== -1) {
-                  /* Playlist directa: verifica también su primer segmento de video real */
                   var directSeg = extractFirstSegmentUrl(text, ch.url);
                   probeSegmentAlive(directSeg, function () {
                     if (state.verifyToken !== token) {
@@ -1714,7 +1684,7 @@
                       return;
                     }
                     var ms = Math.max(10, new Date().getTime() - t0);
-                    if (ms <= 5000 && okList.length < MAX_STABLE_PER_CAT) {
+                    if (ms <= 7000 && okList.length < MAX_STABLE_PER_CAT) {
                       okList.push({
                         name: ch.name,
                         url: ch.url,
@@ -1736,7 +1706,7 @@
                 }
               }, function () {
                 finishOne();
-              }, 4000);
+              }, 5500);
             })(rawList[cursor++]);
           }
         }
@@ -1747,7 +1717,7 @@
       /* ================= ALMACENAMIENTO LOCAL (FAVORITOS, PROPIOS Y CACHÉ ESTABLE 12H) ================= */
       function loadVerifiedCache(catId) {
         try {
-          var raw = localStorage.getItem('satv_stable_v5_' + catId);
+          var raw = localStorage.getItem('satv_stable_v6_' + catId);
           if (!raw) return null;
           var parsed = JSON.parse(raw);
           if (!parsed || !parsed.ts || !parsed.list || !parsed.list.length) return null;
@@ -1762,7 +1732,7 @@
       function saveVerifiedCache(catId, list) {
         try {
           if (!list || !list.length) return;
-          localStorage.setItem('satv_stable_v5_' + catId, JSON.stringify({
+          localStorage.setItem('satv_stable_v6_' + catId, JSON.stringify({
             ts: new Date().getTime(),
             list: list
           }));
@@ -1842,7 +1812,7 @@
         var seen = {};
         var currentName = '';
         var currentGroup = 'General';
-        var limit = maxItems || 260;
+        var limit = maxItems || 1200;
 
         for (var i = 0; i < lines.length; i++) {
           var line = lines[i].replace(/^\s+|\s+$/g, '');
@@ -1854,16 +1824,14 @@
             var commaIdx = line.lastIndexOf(',');
             currentName = commaIdx !== -1 ? line.substring(commaIdx + 1).replace(/^\s+|\s+$/g, '') : 'Canal TV';
           } else if (line.indexOf('http://') === 0 || line.indexOf('https://') === 0) {
-            if (line.indexOf('.m3u8') !== -1 || line.indexOf('m3u8') !== -1 || line.indexOf('/live') !== -1 || channels.length < 120) {
-              if (!seen[line]) {
-                seen[line] = true;
-                channels.push({
-                  name: currentName || ('Canal ' + (channels.length + 1)),
-                  url: line,
-                  group: currentGroup || 'General'
-                });
-                if (channels.length >= limit) break;
-              }
+            if (!seen[line]) {
+              seen[line] = true;
+              channels.push({
+                name: currentName || ('Canal ' + (channels.length + 1)),
+                url: line,
+                group: currentGroup || 'General'
+              });
+              if (channels.length >= limit) break;
             }
             currentName = '';
             currentGroup = 'General';
@@ -1983,7 +1951,7 @@
 
         xhrGet(cat.url, function (text) {
           if (state.verifyToken !== myToken) return;
-          var parsed = parseM3U(text, 260);
+          var parsed = parseM3U(text, 1200);
           if (parsed.length === 0 && catId === 'pe') {
             parsed = FALLBACK_PE.slice();
           }
@@ -1996,7 +1964,7 @@
             state.cache[catId] = [];
             renderChannelList();
           }
-        }, 10000);
+        }, 12000);
       }
 
       /* ================= LISTA VERTICAL ÚNICA (CON SCROLL HASTA EL FINAL) ================= */
@@ -2083,7 +2051,6 @@
         scrollFocusedRowIntoView(false);
       }
 
-      /* Scroll preciso en ES5 para que baje por TODOS los canales sin trabarse */
       function scrollFocusedRowIntoView(centerIt) {
         var rows = channelList.getElementsByClassName('ch-row');
         var target = rows[state.focusedIndex];
@@ -2111,7 +2078,6 @@
         state.focusedIndex = idx;
         updateFocusedRowVisual();
 
-        /* Si ya está reproduciendo este mismo canal, 2do OK entra directo a Pantalla Completa */
         if (state.currentChannel && state.currentChannel.url === ch.url && !state.isFullscreen) {
           enterFullscreen();
           return;
@@ -2141,7 +2107,6 @@
         var ch = state.currentChannel;
         if (!ch) return;
 
-        /* En hls.js: tras 3.5s fluidos en 260p, desbloquea ABR para subir según capacidad */
         if (state.hlsInstance) {
           state.adaptTimer = setTimeout(function () {
             if (!state.hlsInstance || !state.currentChannel || state.currentChannel.url !== ch.url) return;
@@ -2154,7 +2119,6 @@
           return;
         }
 
-        /* En reproductor nativo LG UJ620: tras 4.5s estables en 260p, pasa a master adaptativo si tiene mayor resolución */
         if (ch.hasHigher && ch.lowResUrl && ch.lowResUrl !== ch.url && !state.lockedLowRes && !state.upgradingAbr) {
           state.adaptTimer = setTimeout(function () {
             if (!state.currentChannel || state.currentChannel.url !== ch.url || state.lockedLowRes) return;
@@ -2162,7 +2126,6 @@
             pfStatus.innerHTML = 'Señal OK &bull; Adaptando a ' + (ch.maxQuality || 720) + 'p...';
             playNativeFallback(ch.url);
 
-            /* Vigilancia anti-cuelgue: si la pista alta tarda más de 4s en responder, vuelve a 260p fijo */
             state.adaptTimer = setTimeout(function () {
               if (state.upgradingAbr && state.currentChannel && state.currentChannel.url === ch.url) {
                 state.upgradingAbr = false;
@@ -2195,7 +2158,6 @@
         state.lockedLowRes = false;
         state.upgradingAbr = false;
 
-        /* Si un canal se queda pegado en "Cargando video..." más de 6.5s, salta solo al siguiente */
         state.errorSkipTimer = setTimeout(function () {
           if (!state.currentChannel || state.currentChannel.url !== channel.url) return;
           if (playerLoader.style.display !== 'none') {
@@ -2291,7 +2253,6 @@
           }
         }
 
-        /* En LG UJ620 (reproductor nativo): arranca siempre primero en 260p para evitar cuelgues */
         if (channel.lowResUrl && channel.lowResUrl !== channel.url) {
           playNativeFallback(channel.lowResUrl);
         } else {
@@ -2318,7 +2279,6 @@
           state.errorSkipTimer = null;
         }
 
-        /* Si falló al intentar subir a calidad alta, vuelve de inmediato a 260p estable */
         if (state.upgradingAbr && state.currentChannel.lowResUrl) {
           state.upgradingAbr = false;
           state.lockedLowRes = true;
@@ -2327,7 +2287,6 @@
           return;
         }
 
-        /* Reintenta 1 vez silenciosamente con la URL principal antes de descartar */
         if (!autoAdvance && !state.retryCount) {
           state.retryCount = 1;
           loaderSub.innerHTML = 'Reconectando señal...';
@@ -2339,7 +2298,6 @@
         var catId = state.currentCat || state.activeCat;
         var prevIdx = state.currentIndex;
 
-        /* Retira el canal bloqueado/caído y actualiza la caché estable */
         if (catId !== 'fav' && catId !== 'custom' && state.cache[catId]) {
           var arr = state.cache[catId];
           for (var i = 0; i < arr.length; i++) {
@@ -2352,7 +2310,6 @@
           renderChannelList();
         }
 
-        /* Si se quedó colgado cargando, pasa automáticamente al siguiente canal funcional */
         var remaining = getFilteredChannels(catId);
         if (autoAdvance && remaining.length > 0) {
           var nextIdx = Math.min(Math.max(0, prevIdx), remaining.length - 1);
@@ -2368,7 +2325,6 @@
         loaderSub.innerHTML = 'Usa ▲ ▼ en tu control para cambiar de canal.';
       }
 
-      /* Fuerza al motor de video de LG webOS 3.5 a actualizar el rectángulo de imagen en inicio */
       function syncVideoPlane() {
         try {
           videoEl.style.opacity = '0.999';
@@ -2628,7 +2584,6 @@
           return;
         }
 
-        /* Botón BACK (461 en LG webOS, 27 Esc, 8 Backspace) */
         if (code === 461 || code === 27 || code === 8) {
           if (state.isFullscreen) {
             e.preventDefault();
@@ -2699,11 +2654,6 @@
         }
       };
 
-      hudExitBtn.onclick = function (ev) {
-        if (ev && ev.stopPropagation) ev.stopPropagation();
-        exitFullscreen(false);
-      };
-
       hudTopExitBtn.onclick = function (ev) {
         if (ev && ev.stopPropagation) ev.stopPropagation();
         exitFullscreen(false);
@@ -2764,6 +2714,7 @@
 
       playerShell.onclick = function (ev) {
         if (state.isFullscreen) {
+          if (isTouchMobile()) return;
           var target = ev.target || ev.srcElement;
           if (target && target.tagName && target.tagName.toUpperCase() === 'BUTTON') return;
           if (hudLayer.className.indexOf('visible') !== -1) {
@@ -2774,9 +2725,7 @@
         }
       };
 
-      /* Gestos táctiles laterales en pantalla completa:
-         - Lado izquierdo arriba/abajo: Brillo (25% a 100%)
-         - Lado derecho arriba/abajo: Volumen (0% a 100%) */
+      /* Gestos táctiles laterales en pantalla completa */
       var screenBrightness = 1;
       var gestureHideTimer = null;
       var touchStartY = 0;
@@ -2931,7 +2880,7 @@
             }
           }, function () {
             showToast('No se pudo leer la lista M3U');
-          }, 10000);
+          }, 12000);
         }
       };
 
