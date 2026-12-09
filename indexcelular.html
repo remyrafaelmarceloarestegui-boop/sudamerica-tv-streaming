@@ -795,11 +795,16 @@
 
     @media (max-width: 920px) {
       html, body {
+        width: 100%;
         height: 100%;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
+        overflow: hidden;
       }
       .app-header {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        z-index: 40;
         padding: 8px 10px;
       }
       .header-top {
@@ -845,77 +850,52 @@
         font-size: 12px;
         margin-left: 3px;
       }
-      .brand-logo {
-        width: 32px;
-        height: 32px;
-        line-height: 32px;
-        font-size: 14px;
-        margin-right: 8px;
-      }
-      .brand-title {
-        font-size: 18px;
-      }
-      .brand-sub {
-        font-size: 11px;
-      }
-      .hint-cell {
-        display: none;
-      }
-      .search-box {
-        width: 125px;
-        padding: 7px 10px;
-        font-size: 14px;
-      }
-      .btn-m3u {
-        padding: 7px 10px;
-        font-size: 13px;
-      }
       .tabs-bar {
         -webkit-overflow-scrolling: touch;
-        padding-bottom: 4px;
+        padding-bottom: 3px;
       }
       .tab-btn {
-        padding: 7px 13px;
-        font-size: 14px;
-        margin-right: 6px;
+        padding: 6px 12px;
+        font-size: 13px;
+        margin-right: 5px;
       }
       .tab-btn .tab-code {
-        font-size: 12px;
+        font-size: 11px;
       }
       .main-layout {
         display: block;
         width: 100%;
         padding: 0;
       }
-      /* Reproductor fijo arriba en celular para ver TV mientras exploras la lista */
+      /* Reproductor siempre fijo arriba en celular mientras navegas por la lista */
       .player-cell {
         display: block;
         width: 100%;
         padding: 0;
-        position: -webkit-sticky;
-        position: sticky;
-        top: 0;
-        z-index: 30;
+        position: fixed;
+        top: 86px;
+        left: 0;
+        z-index: 35;
         background-color: #070b14;
         border-bottom: 1px solid #1e293b;
       }
       .player-shell {
         width: 100%;
-        height: 56.25vw;
-        max-height: 280px;
-        min-height: 195px;
+        height: 52vw;
+        max-height: 235px;
+        min-height: 175px;
         border-left: none;
         border-right: none;
       }
       .player-idle {
-        padding: 12% 16px 0 16px;
+        padding: 10% 16px 0 16px;
       }
       .idle-title {
-        font-size: 19px;
+        font-size: 18px;
         margin-bottom: 6px;
       }
       .idle-desc {
-        font-size: 13px;
+        font-size: 12px;
       }
       .player-footer {
         display: block;
@@ -923,13 +903,13 @@
         margin-top: 0;
         border: none;
         border-radius: 0;
-        padding: 8px 10px;
+        padding: 7px 10px;
         background-color: #0b1120;
       }
       .pf-left {
         display: block;
         width: 100%;
-        margin-bottom: 8px;
+        margin-bottom: 7px;
         white-space: nowrap;
         overflow: hidden;
       }
@@ -961,7 +941,7 @@
       .action-btn {
         display: table-cell;
         width: 49%;
-        padding: 9px 6px;
+        padding: 8px 6px;
         font-size: 13px;
         margin-left: 0;
         text-align: center;
@@ -969,45 +949,29 @@
       .action-btn.primary {
         border-left: 4px solid #0b1120;
       }
-      .pf-badge {
-        width: 36px;
-        height: 36px;
-        line-height: 36px;
-        font-size: 15px;
-        margin-right: 8px;
-      }
-      .pf-info {
-        max-width: 60%;
-      }
-      .pf-status {
-        font-size: 11px;
-      }
-      .pf-title {
-        font-size: 16px;
-      }
-      .pf-sub {
-        font-size: 12px;
-      }
-      .pf-right {
-        display: table-cell;
-        vertical-align: middle;
-        text-align: right;
-      }
-      .action-btn {
-        padding: 8px 11px;
-        font-size: 13px;
-        margin-left: 4px;
-      }
+      /* Solo la lista de canales hace scroll debajo del reproductor fijo */
       .list-cell {
         display: block;
+        position: fixed;
+        top: 390px;
+        left: 0;
+        right: 0;
+        bottom: 0;
         width: 100%;
-        padding: 8px 8px 24px 8px;
+        padding: 6px 8px 10px 8px;
+        overflow: hidden;
+      }
+      .channels-panel {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
       }
       .channels-header {
-        padding: 9px 10px;
+        padding: 8px 10px;
+        flex-shrink: 0;
       }
       .channels-title {
-        font-size: 18px;
+        font-size: 17px;
       }
       .count-pill {
         font-size: 13px;
@@ -1017,14 +981,18 @@
         padding: 6px 9px;
         font-size: 12px;
       }
+      .verify-bar {
+        flex-shrink: 0;
+      }
       .channel-list {
+        flex: 1 1 auto;
         height: auto;
-        max-height: none;
-        overflow-y: visible;
-        padding: 8px;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        padding: 8px 8px 28px 8px;
       }
       .ch-row {
-        padding: 11px 10px;
+        padding: 10px 10px;
         margin-bottom: 8px;
         border-width: 2px;
       }
@@ -1101,7 +1069,7 @@
   <!-- ================= CONTENIDO PRINCIPAL ================= -->
   <div class="main-layout" id="mainLayout">
     <!-- COLUMNA IZQUIERDA: REPRODUCTOR -->
-    <div class="player-cell">
+    <div class="player-cell" id="playerCell">
       <div class="player-shell" id="playerShell">
         <video id="videoPlayer" playsinline webkit-playsinline autoplay controls></video>
 
@@ -1156,7 +1124,7 @@
     </div>
 
     <!-- COLUMNA DERECHA: UNA SOLA LISTA VERTICAL -->
-    <div class="list-cell">
+    <div class="list-cell" id="listCell">
       <div class="channels-panel" id="channelsPanel">
         <div class="channels-header" id="channelsHeader">
           <div class="channels-title-wrap">
@@ -1242,6 +1210,8 @@
       /* ================= REFERENCIAS DOM ================= */
       var appHeader = document.getElementById('appHeader');
       var mainLayout = document.getElementById('mainLayout');
+      var playerCell = document.getElementById('playerCell');
+      var listCell = document.getElementById('listCell');
       var channelsPanel = document.getElementById('channelsPanel');
       var channelsHeader = document.getElementById('channelsHeader');
       var verifyBar = document.getElementById('verifyBar');
@@ -1963,7 +1933,6 @@
 
       /* Scroll preciso en ES5 para que baje por TODOS los canales sin trabarse */
       function scrollFocusedRowIntoView(centerIt) {
-        if (window.innerWidth <= 920) return;
         var rows = channelList.getElementsByClassName('ch-row');
         var target = rows[state.focusedIndex];
         if (!target) return;
@@ -2278,11 +2247,6 @@
       });
 
       videoEl.addEventListener('canplay', function () {
-        playerLoader.style.display = 'none';
-        syncVideoPlane();
-      });
-
-      videoEl.addEventListener('canplay', function () {
         if (state.errorSkipTimer) {
           clearTimeout(state.errorSkipTimer);
           state.errorSkipTimer = null;
@@ -2300,12 +2264,6 @@
       videoEl.addEventListener('error', function () {
         if (state.currentChannel) {
           handlePlaybackFailure(false);
-        }
-      });
-
-      videoEl.addEventListener('error', function () {
-        if (state.currentChannel) {
-          handlePlaybackFailure();
         }
       });
 
@@ -2409,7 +2367,7 @@
         }
       });
 
-      /* ================= AJUSTE PRECISO AL 100% DE LA PANTALLA EN TV LG ================= */
+      /* ================= AJUSTE PRECISO AL 100% DE LA PANTALLA EN TV LG Y CELULAR ================= */
       function adjustLayoutHeight() {
         if (state.isFullscreen) return;
 
@@ -2418,8 +2376,16 @@
           if (channelsPanel) channelsPanel.style.height = '';
           playerShell.style.height = '';
           channelList.style.height = '';
+
+          var hdrH = appHeader ? Math.ceil(appHeader.getBoundingClientRect().height) : 86;
+          if (playerCell) playerCell.style.top = hdrH + 'px';
+          var pCellH = playerCell ? Math.ceil(playerCell.getBoundingClientRect().height) : 304;
+          if (listCell) listCell.style.top = (hdrH + pCellH) + 'px';
           return;
         }
+
+        if (playerCell) playerCell.style.top = '';
+        if (listCell) listCell.style.top = '';
 
         var winH = Math.max(window.innerHeight || 0, document.documentElement.clientHeight || 0) || 720;
         var headerBottom = appHeader ? Math.ceil(appHeader.getBoundingClientRect().bottom) : 96;
