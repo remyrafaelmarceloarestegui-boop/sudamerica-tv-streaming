@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <title>Sudamérica TV - Smart TV LG &amp; Celular</title>
   <!-- hls.js v0.14.17: compatible con navegadores antiguos y celulares -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@0.14.17/dist/hls.min.js"></script>
@@ -1624,7 +1625,7 @@
       /* ================= ALMACENAMIENTO LOCAL (FAVORITOS, PROPIOS Y CACHÉ ESTABLE 12H) ================= */
       function loadVerifiedCache(catId) {
         try {
-          var raw = localStorage.getItem('satv_stable_v4_' + catId);
+          var raw = localStorage.getItem('satv_stable_v5_' + catId);
           if (!raw) return null;
           var parsed = JSON.parse(raw);
           if (!parsed || !parsed.ts || !parsed.list || !parsed.list.length) return null;
@@ -1639,7 +1640,7 @@
       function saveVerifiedCache(catId, list) {
         try {
           if (!list || !list.length) return;
-          localStorage.setItem('satv_stable_v4_' + catId, JSON.stringify({
+          localStorage.setItem('satv_stable_v5_' + catId, JSON.stringify({
             ts: new Date().getTime(),
             list: list
           }));
