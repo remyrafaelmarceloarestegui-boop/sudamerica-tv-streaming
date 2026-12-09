@@ -387,6 +387,86 @@
       cursor: pointer;
     }
 
+    /* ================= GESTOS DE BRILLO / VOLUMEN Y BOTONES TÁCTILES EN PANTALLA COMPLETA ================= */
+    .gesture-osd {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 190px;
+      margin-left: -95px;
+      margin-top: -42px;
+      background-color: rgba(15, 23, 42, 0.92);
+      border: 1px solid #38bdf8;
+      border-radius: 12px;
+      padding: 12px 14px;
+      text-align: center;
+      color: #ffffff;
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    .gesture-osd.show {
+      display: block;
+    }
+
+    .gesture-label {
+      font-size: 14px;
+      font-weight: bold;
+      color: #93c5fd;
+      margin-bottom: 6px;
+    }
+
+    .gesture-bar-bg {
+      width: 100%;
+      height: 8px;
+      background-color: #1e293b;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-bottom: 5px;
+    }
+
+    .gesture-bar-fill {
+      height: 100%;
+      width: 100%;
+      background-color: #38bdf8;
+    }
+
+    .gesture-val {
+      font-size: 16px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .hud-top-actions {
+      float: right;
+      pointer-events: auto;
+    }
+
+    .hud-mini-btn {
+      display: inline-block;
+      background-color: rgba(15, 23, 42, 0.9);
+      border: 1px solid #475569;
+      color: #ffffff;
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: bold;
+      margin-left: 6px;
+      cursor: pointer;
+    }
+
+    .hud-mini-btn.close-fs {
+      background-color: #dc2626;
+      border-color: #f87171;
+    }
+
+    .hud-mobile-controls {
+      display: none;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
     /* ================= BARRA INFERIOR DEL REPRODUCTOR ================= */
     .player-footer {
       margin-top: 8px;
@@ -1032,6 +1112,17 @@
       .hud-key, .hud-sep {
         display: none;
       }
+      .hud-mobile-controls {
+        display: block;
+      }
+      .hud-exit-btn {
+        float: none;
+        display: block;
+        width: 100%;
+        margin-top: 8px;
+        padding: 10px;
+        font-size: 14px;
+      }
       .toast-box {
         width: 86%;
         left: 7%;
@@ -1093,16 +1184,34 @@
               <span class="hud-num" id="hudNum">01</span>
               <span id="hudName">Canal en vivo</span>
             </div>
+            <div class="hud-top-actions">
+              <button type="button" id="hudFitBtn" class="hud-mini-btn">Ajustar</button>
+              <button type="button" id="hudTopExitBtn" class="hud-mini-btn close-fs">&#10005; Salir</button>
+            </div>
           </div>
           <div class="hud-bottom">
+            <div class="hud-mobile-controls">
+              <button type="button" id="hudPrevBtn" class="hud-mini-btn">&#9664; Anterior</button>
+              <button type="button" id="hudNextBtn" class="hud-mini-btn">Siguiente &#9654;</button>
+              <button type="button" id="hudFavBtn" class="hud-mini-btn">&#9733; Fav</button>
+            </div>
             <span class="hud-key">BACK</span> Volver al inicio
             <span class="hud-sep">|</span>
             <span class="hud-key">&#9650; &#9660; / P+-</span> Cambiar canal
             <span class="hud-sep">|</span>
             <span class="hud-key">0-9</span> Ir a canal
-            <span class="hud-mobile-tip" style="color:#93c5fd;font-weight:bold;">Desliza &#8593;&#8595; para cambiar canal &bull; Toca para ocultar</span>
+            <span class="hud-mobile-tip" style="color:#93c5fd;font-weight:bold;">Izq: Brillo &#8597; &bull; Der: Volumen &#8597; &bull; Toca para controles</span>
             <button type="button" id="hudExitBtn" class="hud-exit-btn">Volver al inicio</button>
           </div>
+        </div>
+
+        <!-- INDICADOR FLOTANTE DE BRILLO / VOLUMEN -->
+        <div class="gesture-osd" id="gestureOsd">
+          <div class="gesture-label" id="gestureLabel">Volumen</div>
+          <div class="gesture-bar-bg">
+            <div class="gesture-bar-fill" id="gestureBarFill"></div>
+          </div>
+          <div class="gesture-val" id="gestureVal">100%</div>
         </div>
       </div>
 
@@ -1230,6 +1339,15 @@
       var hudNum = document.getElementById('hudNum');
       var hudName = document.getElementById('hudName');
       var hudExitBtn = document.getElementById('hudExitBtn');
+      var hudTopExitBtn = document.getElementById('hudTopExitBtn');
+      var hudFitBtn = document.getElementById('hudFitBtn');
+      var hudPrevBtn = document.getElementById('hudPrevBtn');
+      var hudNextBtn = document.getElementById('hudNextBtn');
+      var hudFavBtn = document.getElementById('hudFavBtn');
+      var gestureOsd = document.getElementById('gestureOsd');
+      var gestureLabel = document.getElementById('gestureLabel');
+      var gestureBarFill = document.getElementById('gestureBarFill');
+      var gestureVal = document.getElementById('gestureVal');
       var pfBadge = document.getElementById('pfBadge');
       var pfStatus = document.getElementById('pfStatus');
       var pfTitle = document.getElementById('pfTitle');
@@ -2480,109 +2598,115 @@
           return;
         }
 
-        /* Botón VERDE (404): alternar Pantalla Completa */
-        if (code === 404) {
-          e.preventDefault();
-          if (state.isFullscreen) exitFullscreen(false);
-          else enterFullscreen();
-          return;
+        if (state.isFullscreen) {
+          showHudTemporarily();
         }
 
-        /* Botón AMARILLO (405) o ROJO (403): Favorito (en inicio marca el canal enfocado; en pantalla completa el actual) */
-        if (code === 405 || code === 403) {
+        var list = getFilteredChannels(state.activeCat);
+
+        if (code === 38) {
           e.preventDefault();
           if (state.isFullscreen) {
-            if (state.currentChannel) toggleFav(state.currentChannel);
-          } else {
-            var favCandidates = getFilteredChannels(state.activeCat);
-            var targetFav = favCandidates[state.focusedIndex] || state.currentChannel;
-            if (targetFav) toggleFav(targetFav);
-          }
-          return;
-        }
-
-        /* Botón AZUL (406): Actualizar señales */
-        if (code === 406) {
-          e.preventDefault();
-          selectCategory(state.activeCat, true);
-          showToast('Actualizando señales OK...');
-          return;
-        }
-
-        /* P▲ / P▼ (CH+ / CH-) */
-        if (code === 33 || code === 427) {
-          e.preventDefault();
-          zapRelative(-1);
-          return;
-        }
-        if (code === 34 || code === 428) {
-          e.preventDefault();
-          zapRelative(1);
-          return;
-        }
-
-        /* EN PANTALLA COMPLETA */
-        if (state.isFullscreen) {
-          if (code === 38) {
-            e.preventDefault();
             zapRelative(-1);
-          } else if (code === 40) {
-            e.preventDefault();
-            zapRelative(1);
-          } else if (code === 37 || code === 458) {
-            e.preventDefault();
-            exitFullscreen(false);
-          } else if (code === 13) {
-            e.preventDefault();
-            if (hudLayer.className.indexOf('visible') !== -1) {
-              exitFullscreen(false);
-            } else {
-              showHudTemporarily();
-            }
-          }
-          return;
-        }
-
-        /* EN PANTALLA DE INICIO */
-        var list = getFilteredChannels(state.activeCat);
-        if (code === 37) {
-          e.preventDefault();
-          stepCategory(-1);
-        } else if (code === 39) {
-          e.preventDefault();
-          stepCategory(1);
-        } else if (code === 38) {
-          e.preventDefault();
-          if (list.length > 0) {
+          } else if (list.length > 0) {
             state.focusedIndex = (state.focusedIndex - 1 + list.length) % list.length;
             updateFocusedRowVisual();
           }
         } else if (code === 40) {
           e.preventDefault();
-          if (list.length > 0) {
+          if (state.isFullscreen) {
+            zapRelative(1);
+          } else if (list.length > 0) {
             state.focusedIndex = (state.focusedIndex + 1) % list.length;
             updateFocusedRowVisual();
           }
+        } else if (code === 37) {
+          e.preventDefault();
+          if (!state.isFullscreen) stepCategory(-1);
+        } else if (code === 39) {
+          e.preventDefault();
+          if (!state.isFullscreen) stepCategory(1);
         } else if (code === 13) {
           e.preventDefault();
-          if (list.length > 0) {
+          if (state.isFullscreen) {
+            showHudTemporarily();
+          } else {
             handleSelectRow(state.focusedIndex);
           }
+        } else if (code === 427 || code === 33) {
+          e.preventDefault();
+          zapRelative(1);
+        } else if (code === 428 || code === 34) {
+          e.preventDefault();
+          zapRelative(-1);
+        } else if (code === 405 || code === 70) {
+          e.preventDefault();
+          if (state.currentChannel) {
+            toggleFav(state.currentChannel);
+          } else if (list[state.focusedIndex]) {
+            toggleFav(list[state.focusedIndex]);
+          }
         }
-      }, true);
+      });
 
-      /* ================= EVENTOS DE BOTONES Y MODAL M3U ================= */
+      /* ================= EVENTOS DE BOTONES Y GESTOS TÁCTILES ================= */
       btnFullscreen.onclick = function () {
-        if (state.isFullscreen) exitFullscreen(false);
-        else enterFullscreen();
+        if (state.isFullscreen) {
+          exitFullscreen(false);
+        } else {
+          enterFullscreen();
+        }
       };
 
-      hudExitBtn.onclick = function () {
+      hudExitBtn.onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
         exitFullscreen(false);
       };
 
-      playerShell.onclick = function () {
+      hudTopExitBtn.onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        exitFullscreen(false);
+      };
+
+      var videoFitMode = 'contain';
+      hudFitBtn.onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        if (videoFitMode === 'contain') {
+          videoFitMode = 'cover';
+          videoEl.style.objectFit = 'cover';
+          hudFitBtn.innerHTML = 'Rellenar';
+        } else if (videoFitMode === 'cover') {
+          videoFitMode = 'fill';
+          videoEl.style.objectFit = 'fill';
+          hudFitBtn.innerHTML = 'Estirar';
+        } else {
+          videoFitMode = 'contain';
+          videoEl.style.objectFit = 'contain';
+          hudFitBtn.innerHTML = 'Ajustar';
+        }
+        showHudTemporarily();
+      };
+
+      hudPrevBtn.onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        zapRelative(-1);
+      };
+
+      hudNextBtn.onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        zapRelative(1);
+      };
+
+      hudFavBtn.onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        if (state.currentChannel) toggleFav(state.currentChannel);
+        showHudTemporarily();
+      };
+
+      playerShell.onclick = function (ev) {
         if (state.isFullscreen) {
+          var target = ev.target || ev.srcElement;
+          if (target && target.tagName && target.tagName.toUpperCase() === 'BUTTON') return;
           if (hudLayer.className.indexOf('visible') !== -1) {
             hudLayer.className = 'hud-layer';
           } else {
@@ -2591,25 +2715,79 @@
         }
       };
 
-      /* Gestos táctiles en celular: deslizar arriba/abajo para cambiar canal en pantalla completa */
+      /* Gestos táctiles laterales en pantalla completa:
+         - Lado izquierdo arriba/abajo: Brillo (25% a 100%)
+         - Lado derecho arriba/abajo: Volumen (0% a 100%) */
+      var screenBrightness = 1;
+      var gestureHideTimer = null;
       var touchStartY = 0;
       var touchStartX = 0;
+      var touchSide = '';
+      var startBrightness = 1;
+      var startVolume = 1;
+      var didGestureMove = false;
+
+      function showGestureIndicator(labelText, pct) {
+        var clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        gestureLabel.innerHTML = labelText;
+        gestureBarFill.style.width = clamped + '%';
+        gestureVal.innerHTML = clamped + '%';
+        gestureOsd.className = 'gesture-osd show';
+        if (gestureHideTimer) clearTimeout(gestureHideTimer);
+        gestureHideTimer = setTimeout(function () {
+          gestureOsd.className = 'gesture-osd';
+        }, 1200);
+      }
+
       playerShell.addEventListener('touchstart', function (e) {
-        if (!e.touches || !e.touches.length) return;
+        if (!state.isFullscreen || !e.touches || !e.touches.length) return;
         touchStartY = e.touches[0].clientY;
         touchStartX = e.touches[0].clientX;
+        didGestureMove = false;
+        var w = playerShell.clientWidth || window.innerWidth || 360;
+        touchSide = touchStartX < (w * 0.5) ? 'left' : 'right';
+        startBrightness = screenBrightness;
+        startVolume = typeof videoEl.volume === 'number' ? videoEl.volume : 1;
+      }, false);
+
+      playerShell.addEventListener('touchmove', function (e) {
+        if (!state.isFullscreen || !e.touches || !e.touches.length) return;
+        var dy = touchStartY - e.touches[0].clientY;
+        var dx = e.touches[0].clientX - touchStartX;
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) {
+          didGestureMove = true;
+          if (e.preventDefault) e.preventDefault();
+          var h = playerShell.clientHeight || window.innerHeight || 360;
+          var deltaRatio = dy / (h * 0.65);
+
+          if (touchSide === 'left') {
+            screenBrightness = Math.max(0.25, Math.min(1, startBrightness + deltaRatio));
+            videoEl.style.filter = 'brightness(' + screenBrightness.toFixed(2) + ')';
+            videoEl.style.webkitFilter = 'brightness(' + screenBrightness.toFixed(2) + ')';
+            showGestureIndicator('Brillo', screenBrightness * 100);
+          } else {
+            var newVol = Math.max(0, Math.min(1, startVolume + deltaRatio));
+            try {
+              videoEl.muted = false;
+              videoEl.volume = newVol;
+            } catch (err) {}
+            showGestureIndicator('Volumen', newVol * 100);
+          }
+        }
       }, false);
 
       playerShell.addEventListener('touchend', function (e) {
-        if (!state.isFullscreen || !e.changedTouches || !e.changedTouches.length) return;
-        var dy = e.changedTouches[0].clientY - touchStartY;
-        var dx = e.changedTouches[0].clientX - touchStartX;
-        if (Math.abs(dy) > 55 && Math.abs(dy) > Math.abs(dx)) {
-          if (dy < 0) {
-            zapRelative(1);
-          } else {
-            zapRelative(-1);
-          }
+        if (!state.isFullscreen) return;
+        if (didGestureMove) {
+          didGestureMove = false;
+          return;
+        }
+        var target = e.target || e.srcElement;
+        if (target && target.tagName && target.tagName.toUpperCase() === 'BUTTON') return;
+        if (hudLayer.className.indexOf('visible') !== -1) {
+          hudLayer.className = 'hud-layer';
+        } else {
+          showHudTemporarily();
         }
       }, false);
 
