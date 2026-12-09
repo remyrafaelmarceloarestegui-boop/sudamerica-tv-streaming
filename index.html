@@ -467,6 +467,30 @@
       text-align: center;
     }
 
+    body.is-touch-device .hud-mobile-controls {
+      display: block !important;
+    }
+
+    body.is-touch-device .hud-key,
+    body.is-touch-device .hud-sep {
+      display: none !important;
+    }
+
+    body.is-touch-device .hud-exit-btn {
+      float: none !important;
+      display: block !important;
+      width: 100% !important;
+      margin-top: 8px !important;
+      padding: 10px !important;
+      font-size: 14px !important;
+    }
+
+    .hud-mini-btn.active-fit {
+      background-color: #2563eb;
+      border-color: #60a5fa;
+      color: #ffffff;
+    }
+
     /* ================= BARRA INFERIOR DEL REPRODUCTOR ================= */
     .player-footer {
       margin-top: 8px;
@@ -1185,14 +1209,16 @@
               <span id="hudName">Canal en vivo</span>
             </div>
             <div class="hud-top-actions">
-              <button type="button" id="hudFitBtn" class="hud-mini-btn">Ajustar</button>
               <button type="button" id="hudTopExitBtn" class="hud-mini-btn close-fs">&#10005; Salir</button>
             </div>
           </div>
           <div class="hud-bottom">
             <div class="hud-mobile-controls">
-              <button type="button" id="hudPrevBtn" class="hud-mini-btn">&#9664; Anterior</button>
-              <button type="button" id="hudNextBtn" class="hud-mini-btn">Siguiente &#9654;</button>
+              <button type="button" id="hudPrevBtn" class="hud-mini-btn">&#9664; Ant</button>
+              <button type="button" id="hudNextBtn" class="hud-mini-btn">Sig &#9654;</button>
+              <button type="button" id="hudFitContainBtn" class="hud-mini-btn active-fit">Ajustar</button>
+              <button type="button" id="hudFitCoverBtn" class="hud-mini-btn">Rellenar</button>
+              <button type="button" id="hudFitFillBtn" class="hud-mini-btn">Expandir</button>
               <button type="button" id="hudFavBtn" class="hud-mini-btn">&#9733; Fav</button>
             </div>
             <span class="hud-key">BACK</span> Volver al inicio
@@ -1200,7 +1226,7 @@
             <span class="hud-key">&#9650; &#9660; / P+-</span> Cambiar canal
             <span class="hud-sep">|</span>
             <span class="hud-key">0-9</span> Ir a canal
-            <span class="hud-mobile-tip" style="color:#93c5fd;font-weight:bold;">Izq: Brillo &#8597; &bull; Der: Volumen &#8597; &bull; Toca para controles</span>
+            <span class="hud-mobile-tip" style="color:#93c5fd;font-weight:bold;display:block;text-align:center;">Izq: Brillo &#8597; &bull; Der: Volumen &#8597; &bull; Toca para controles</span>
             <button type="button" id="hudExitBtn" class="hud-exit-btn">Volver al inicio</button>
           </div>
         </div>
@@ -1340,7 +1366,9 @@
       var hudName = document.getElementById('hudName');
       var hudExitBtn = document.getElementById('hudExitBtn');
       var hudTopExitBtn = document.getElementById('hudTopExitBtn');
-      var hudFitBtn = document.getElementById('hudFitBtn');
+      var hudFitContainBtn = document.getElementById('hudFitContainBtn');
+      var hudFitCoverBtn = document.getElementById('hudFitCoverBtn');
+      var hudFitFillBtn = document.getElementById('hudFitFillBtn');
       var hudPrevBtn = document.getElementById('hudPrevBtn');
       var hudNextBtn = document.getElementById('hudNextBtn');
       var hudFavBtn = document.getElementById('hudFavBtn');
@@ -1399,6 +1427,12 @@
       function isWebOS() {
         var ua = (navigator.userAgent || '').toLowerCase();
         return ua.indexOf('web0s') !== -1 || ua.indexOf('webos') !== -1 || ua.indexOf('netcast') !== -1 || typeof window.webOS !== 'undefined';
+      }
+
+      function isTouchMobile() {
+        if (isWebOS()) return false;
+        var ua = (navigator.userAgent || '').toLowerCase();
+        return ('ontouchstart' in window) || ua.indexOf('android') !== -1 || ua.indexOf('iphone') !== -1 || ua.indexOf('ipad') !== -1;
       }
 
       /* Descarga XHR clásica compatible con Chromium 38 (sin fetch ni Promise) */
@@ -2409,7 +2443,10 @@
         state.isFullscreen = true;
         playerShell.style.height = '';
         if (mainLayout) mainLayout.style.height = '';
-        document.body.className = 'tv-fullscreen';
+        document.body.className = isTouchMobile() ? 'tv-fullscreen is-touch-device' : 'tv-fullscreen';
+        if (isTouchMobile()) {
+          videoEl.removeAttribute('controls');
+        }
 
         setHashSafe('#tv');
         showHudTemporarily();
@@ -2420,7 +2457,7 @@
               var req = playerShell.requestFullscreen();
               if (req && typeof req.catch === 'function') {
                 req.then(function () {
-                  if (window.innerWidth <= 920 && screen.orientation && screen.orientation.lock) {
+                  if (isTouchMobile() && screen.orientation && screen.orientation.lock) {
                     screen.orientation.lock('landscape').catch(function () {});
                   }
                 }).catch(function () {});
@@ -2435,9 +2472,13 @@
       function exitFullscreen(fromHistory) {
         if (!state.isFullscreen) return;
         state.isFullscreen = false;
-        document.body.className = '';
+        document.body.className = isTouchMobile() ? 'is-touch-device' : '';
         hudLayer.className = 'hud-layer';
         if (state.hudTimer) clearTimeout(state.hudTimer);
+        videoEl.setAttribute('controls', 'controls');
+        videoEl.style.transform = '';
+        videoEl.style.webkitTransform = '';
+        setVideoFitMode('contain');
 
         try {
           if (screen.orientation && screen.orientation.unlock) {
@@ -2668,23 +2709,41 @@
         exitFullscreen(false);
       };
 
-      var videoFitMode = 'contain';
-      hudFitBtn.onclick = function (ev) {
-        if (ev && ev.stopPropagation) ev.stopPropagation();
-        if (videoFitMode === 'contain') {
-          videoFitMode = 'cover';
+      function setVideoFitMode(mode) {
+        hudFitContainBtn.className = 'hud-mini-btn';
+        hudFitCoverBtn.className = 'hud-mini-btn';
+        hudFitFillBtn.className = 'hud-mini-btn';
+        videoEl.style.transform = 'translateZ(0)';
+        videoEl.style.webkitTransform = 'translateZ(0)';
+
+        if (mode === 'cover') {
           videoEl.style.objectFit = 'cover';
-          hudFitBtn.innerHTML = 'Rellenar';
-        } else if (videoFitMode === 'cover') {
-          videoFitMode = 'fill';
+          hudFitCoverBtn.className = 'hud-mini-btn active-fit';
+        } else if (mode === 'fill') {
           videoEl.style.objectFit = 'fill';
-          hudFitBtn.innerHTML = 'Estirar';
+          videoEl.style.transform = 'scale(1.16)';
+          videoEl.style.webkitTransform = 'scale(1.16)';
+          hudFitFillBtn.className = 'hud-mini-btn active-fit';
         } else {
-          videoFitMode = 'contain';
           videoEl.style.objectFit = 'contain';
-          hudFitBtn.innerHTML = 'Ajustar';
+          hudFitContainBtn.className = 'hud-mini-btn active-fit';
         }
         showHudTemporarily();
+      }
+
+      hudFitContainBtn.onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        setVideoFitMode('contain');
+      };
+
+      hudFitCoverBtn.onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        setVideoFitMode('cover');
+      };
+
+      hudFitFillBtn.onclick = function (ev) {
+        if (ev && ev.stopPropagation) ev.stopPropagation();
+        setVideoFitMode('fill');
       };
 
       hudPrevBtn.onclick = function (ev) {
@@ -2880,6 +2939,9 @@
 
       /* ================= INICIO DE LA APLICACIÓN ================= */
       window.onload = function () {
+        if (isTouchMobile()) {
+          document.body.className = 'is-touch-device';
+        }
         setHashSafe('#inicio');
         loadStorage();
         renderTabs();
